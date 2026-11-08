@@ -196,7 +196,7 @@ const REQ = {
   'CL-01': 'Taekwondo Malaysia registers a club with SSM/ROS number, state, head coach and bank account.',
   'CL-02': 'Clubs apply online; Taekwondo Malaysia approves or rejects with a reason.',
   'CL-03': 'Club affiliation renews yearly; an expired club cannot open gradings.',
-  'CL-04': 'Taekwondo Malaysia adds coaches to a club; a coach must be an active black belt member.',
+  'CL-04': 'Taekwondo Malaysia adds coaches to a club; a head coach must hold 4th Dan or above and be an active black belt member.',
   'CL-05': 'A coach can serve more than one club; data access is per club.',
   'MB-01': 'Coach registers a member with IC/passport, DOB, guardian and photo.',
   'MB-02': 'Duplicates are blocked on IC/passport; the coach can claim the existing record.',
@@ -206,7 +206,7 @@ const REQ = {
   'MB-06': 'Legacy TOGS records are imported with their grading history.',
   'MB-07': 'Coaches open a member profile (details, grade history, e-card) for their own club; re-send or print the card.',
   'MB-08': 'Officers search any member by name, IC, passport or number and open the same profile across clubs.',
-  'GR-01': 'Coach opens a grading event with date, venue and examiner; Taekwondo Malaysia approves it.',
+  'GR-01': 'Coach opens a grading event with date, venue and an examiner of 4th Dan or above from the panel; Taekwondo Malaysia approves it.',
   'GR-02': 'Only active members with minimum time in grade can be enrolled.',
   'GR-03': 'The grading levy for the candidate list is invoiced on submission and paid before grading day.',
   'GR-04': 'Results (pass, fail, absent) are entered per candidate after the event.',
@@ -246,7 +246,7 @@ const REQ = {
 const CFG = {
   levy: { kupMem: 30, bbMem: 80, kupGrade: 20, danGrade: 150 },   // EXAMPLE values, TBC by Taekwondo Malaysia (OQ-02)
   clubMaxDan: 3, graceDays: 30, minMonthsKup: 3, termEnd: '2026-12-31', nextTermEnd: '2027-12-31',
-  base: { members: 18412, clubs: 212 },                           // national baseline outside the cast
+  base: { members: 199984, clubs: 212 }, minHeadDan: 4, minExaminerDan: 4,                           // national baseline outside the cast
   slaDays: 2
 };
 const SURF = { intro: 'Intro', tm: 'Taekwondo Malaysia', club: 'Club coach', member: 'Member', org: 'Organizer' };
@@ -286,10 +286,10 @@ function seed() {
       { id: 'HTC', name: 'Harimau Taekwondo Club', city: 'Petaling Jaya', head: 'Coach Farid (4th Dan)', status: 'Active', affil: '31 Dec 2026' },
       { id: 'SKM', name: 'SK Taman Megah TKD (school club)', city: 'Petaling Jaya', head: 'Coach Farid (4th Dan)', status: 'Active', affil: '31 Dec 2026' },
       { id: 'IPH', name: 'Ipoh Dragon Taekwondo', city: 'Ipoh', head: 'Coach Teoh (5th Dan)', status: 'Active', affil: '31 Dec 2026' },
-      { id: 'JBT', name: 'Tebrau Taekwondo Centre', city: 'Johor Bahru', head: 'Coach Ravi (3rd Dan)', status: 'Active', affil: '31 Dec 2026' }
+      { id: 'JBT', name: 'Tebrau Taekwondo Centre', city: 'Johor Bahru', head: 'Coach Ravi (4th Dan)', status: 'Active', affil: '31 Dec 2026' }
     ],
-    app: { id: 'SKA', name: 'Seri Kembangan TKD Academy', city: 'Seri Kembangan', ssm: '202501034567 (SSM)', bank: 'Maybank ••• 4410', head: 'Coach Hafiz (2nd Dan)', headTm: 'TM200811402', status: 'draft', ref: null },
-    app2: { id: 'KHT', name: 'Hwarang Taekwondo Kuching', city: 'Kuching', ssm: 'PPM-013-13-22081990 (ROS)', bank: 'CIMB ••• 2207', head: 'Coach Wong (3rd Dan)', headTm: 'TM200604118', status: 'submitted', ref: 'APP-2026-0139', submitted: '11 Nov, 15:20', issue: 'name on the account differs from the registered society' },
+    app: { id: 'SKA', name: 'Seri Kembangan TKD Academy', city: 'Seri Kembangan', ssm: '202501034567 (SSM)', bank: 'Maybank ••• 4410', head: 'Coach Hafiz (4th Dan)', headTm: 'TM200811402', status: 'draft', ref: null },
+    app2: { id: 'KHT', name: 'Hwarang Taekwondo Kuching', city: 'Kuching', ssm: 'PPM-013-13-22081990 (ROS)', bank: 'CIMB ••• 2207', head: 'Coach Wong (5th Dan)', headTm: 'TM200604118', status: 'submitted', ref: 'APP-2026-0139', submitted: '11 Nov, 15:20', issue: 'name on the account differs from the registered society' },
     members: [
       M('aiman', 'Aiman Hakimi bin Rosli', 'Aiman', '150322-10-1187', '2015-03-22', 'HTC', 'K8', '2026-07-18', '2026-12-31', 'TM201907114', { guardian: 'Puan Rosnah' }),
       M('mei', 'Tan Mei Ling', 'Mei Ling', '100611-14-0526', '2010-06-11', 'HTC', 'K1', '2026-05-16', '2026-12-31', 'TM201702233'),
@@ -395,7 +395,7 @@ const A = {
     audit('Club application', S.app.name, 'Submitted online with SSM, bank and head coach', 'Coach Hafiz'); },
   approveClub() { if (S.flags.clubOk) return; A.applyClub(); S.flags.clubOk = true; tick(95); S.app.status = 'approved';
     S.clubs.push({ id: 'SKA', name: S.app.name, city: S.app.city, head: S.app.head, status: 'Active', affil: '31 Dec 2026' });
-    audit('Club approved', S.app.name, 'SSM verified · bank verified · head coach is an active black belt', 'Encik Kamal'); },
+    audit('Club approved', S.app.name, 'SSM verified · bank verified · head coach is 4th Dan or above', 'Encik Kamal'); },
   registerArjun() { if (S.flags.arjun) return; S.flags.arjun = true; S.ui.club = 'HTC'; tick(40);
     const f = S.arjunForm;
     S.members.push(M('arjun', f.name, 'Arjun', f.ic, f.dob, 'HTC', 'K10', null, CFG.termEnd, null, { pending: true, guardian: f.guardian, phone: f.phone, consent: dtStr() }));
@@ -490,7 +490,7 @@ function appCard(a) {
     <h3 style="margin-top:10px">Approval checklist</h3>
     <div class="check"><i>✓</i>Business registration ${esc(a.ssm)} — name matches the club</div>
     <div class="check"><i class="${ok ? '' : 'x'}">${ok ? '✓' : '!'}</i>${ok ? `Bank account ${esc(a.bank)} — in the club's name` : `Bank account ${esc(a.bank)} — <b>${esc(a.issue)}</b>`}</div>
-    <div class="check"><i>✓</i>Head coach is an <b>active black belt member</b> (${a.head.match(/\((.*)\)/)[1]}, valid to 31 Dec 2026)</div>
+    <div class="check"><i>✓</i>Head coach holds <b>${ord(CFG.minHeadDan)} Dan or above</b> and is an active black belt member (${a.head.match(/\((.*)\)/)[1]}, valid to 31 Dec 2026)</div>
     <div class="check"><i>✓</i>Affiliation runs to ${dayStr(iso(CFG.termEnd))} and renews yearly</div>
     ${a.status === 'submitted' ? `<div class="row" style="margin-top:8px">${a.id === 'SKA' ? `<button class="btn pri" data-act="approveClub">Approve club</button>` : `<button class="btn pri" disabled>Approve club</button><button class="btn" data-act="noop">Ask for a corrected bank document</button>`}<button class="btn" data-act="noop">Reject with reason…</button></div>`
       : `<p class="note">Approved ${decidedAt('Club approved', a.name)}. The club can now register members and open gradings.</p>`}`;
@@ -510,7 +510,7 @@ function approvalItems() {
   if (g && g.status !== 'Draft') {
     const gcard = () => `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${g.title} · ${isoStr(g.date)}</h3>${chip(g.status, g.status === 'Confirmed' ? 'ok' : 'warn')}</div>
       <p class="note">${g.venue} · examiner ${g.examiner}</p>
-      ${g.status === 'Submitted' || g.status === 'Approved' ? `<div class="check"><i>✓</i>Examiner is on Taekwondo Malaysia's panel</div><div class="check"><i>✓</i>Harimau's affiliation is valid to 31 Dec 2026</div>
+      ${g.status === 'Submitted' || g.status === 'Approved' ? `<div class="check"><i>✓</i>Examiner is on Taekwondo Malaysia's panel and holds ${ord(CFG.minExaminerDan)} Dan or above</div><div class="check"><i>✓</i>Harimau's affiliation is valid to 31 Dec 2026</div>
         <div class="check"><i>✓</i><b>${g.cands.length} candidates</b>, each checked when the coach added them (${g.refused.length} refused at entry, never listed)</div>
         <div class="check"><i>✓</i>Levy invoice ${findInv('g1')?.no} \u00b7 ${rm(findInv('g1')?.amt || 0)} \u00b7 ${findInv('g1')?.status}</div>
         ${table([{ h: 'Candidate' }, { h: 'From' }, { h: 'To' }], g.cands.map(id => [esc(mem(id).short), gradeLabel(mem(id).grade), gradeLabel(nextGrade(mem(id)))]))}
@@ -528,7 +528,7 @@ function approvalItems() {
     items.push({ id: 'D1', kind: 'Grading results', title: 'Dan grading · ' + m.short, from: 'Coach Farid', since: '', pending: false, decision: 'Confirmed ' + decidedAt('Dan result confirmed', 'Mei Ling'),
       card: () => `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${d.title} · ${isoStr(d.date)}</h3>${chip('Confirmed', 'ok')}</div>
         <div class="check"><i>✓</i>Club Dan/Poom grading within the club limit of ${ord(CFG.clubMaxDan)} Dan <span class="tbc" title="Club limit TBC by Taekwondo Malaysia (OQ-11)">TBC \u00b7 OQ-11</span></div>
-        <div class="check"><i>✓</i>Examiner <b>${d.examiner}</b></div>
+        <div class="check"><i>✓</i>Examiner <b>${d.examiner}</b> \u2014 ${ord(CFG.minExaminerDan)} Dan or above required</div>
         <div class="check"><i>✓</i>Dan levy ${rm(CFG.levy.danGrade)} ${tbc()} paid by Harimau · ${findInv('dan')?.receipt || ''}</div>
         <div class="check"><i>✓</i>${esc(m.name)}, age ${age(m)} → <b>${gradeLabel(m.grade)}</b> (15 and over: Dan, not Poom)</div>` }); }
   return items;
@@ -603,7 +603,7 @@ const SCREENS = {
     dash() {
       const pendR = S.events.filter(e => e.status === 'Results in').length, overdue = S.invoices.filter(i => i.status === 'Due' && i.no === 'INV-26-11-0388').length;
       return tmDesk('dashboard', `<h1 class="v">National registry</h1><p class="lead">One record per person, one Taekwondo Malaysia number for life. Figures update as clubs act.</p>
-        <div class="tiles">${tile('Active members', activeMembers().toLocaleString('en'), 'Kup + black belt')}${tile('Affiliated clubs', CFG.base.clubs + (S.app.status === 'approved' ? 1 : 0), 'across 16 states and FTs')}
+        <div class="tiles">${tile('Active members', activeMembers().toLocaleString('en'), 'Kup + black belt')}${tile('Affiliated clubs', CFG.base.clubs + (S.app.status === 'approved' ? 1 : 0), 'across Malaysia')}
         ${tile('Levy collected', rm(collectedThisMonth()), 'this period, via registry')}${tile('Levy outstanding', rm(dueBy()), 'all clubs')}</div>
         <div class="grid2"><div class="card"><h3>Needs Taekwondo Malaysia today</h3>
           <div class="check"><i class="${pendingApps().length ? 'x' : ''}">${pendingApps().length ? '!' : '✓'}</i>Club applications waiting: <b>${pendingApps().length}</b></div>
@@ -740,6 +740,7 @@ const SCREENS = {
       if (!g) return clubDesk('harimau/grading/new', `<h1 class="v">Create a grading</h1><p class="lead">Clubs run Kup gradings, and Dan/Poom gradings up to ${ord(CFG.clubMaxDan)} Dan (limit TBC). Higher Dan gradings are run by Taekwondo Malaysia.</p>
         <div class="card"><div class="grid2">${fld('Date', 'Sat, 21 Nov 2026')}${fld('Time', '9:00 am \u2013 1:00 pm')}${fld('Venue', 'Dewan Komuniti SS2, PJ')}
           ${fld('Examiner', 'Master Tan Boon Kiat (6th Dan)', ' ' + chip('On Taekwondo Malaysia panel', 'ok'))}${fld('Levels covered', '10th Kup \u2013 2nd Kup')}${fld('Grading type', 'Kup (club grading)')}</div>
+          <div class="check"><i>✓</i>Examiner holds ${ord(CFG.minExaminerDan)} Dan or above (Master Tan: 6th Dan)</div>
           <div class="check"><i>✓</i>Harimau's affiliation is valid to 31 Dec 2026, so it can create gradings</div>
           <div class="row" style="margin-top:10px"><button class="btn pri" data-act="createEvent">Create draft</button><span class="note">Next you add students, then submit to Taekwondo Malaysia.</span></div></div>`);
       const res = g.status === 'Results in' || g.status === 'Confirmed';
@@ -870,7 +871,7 @@ const STEPS = [
     loud: () => `Application <b>${S.app.ref}</b> submitted.`, tryIt: 'Tap the red \u201cTaekwondo Malaysia\u201d button at the top \u2014 Approvals shows a badge.',
     ens: () => A.applyClub(), pre: v('club', 'apply') },
   { ch: 1, surface: 'tm', short: 'Taekwondo Malaysia approves the club', title: 'Checked once, trusted everywhere', refs: ['CL-01', 'CL-03', 'CL-04', 'CL-05', 'NF-03'],
-    narr: () => `<p>Taekwondo Malaysia checks the SSM name, the bank account and the head coach. Coach Hafiz must be an <b>active black belt member</b> — he is, 2nd Dan, valid to 31 Dec.</p><p>All decisions share one Approvals queue. A second application, from Kuching, stays waiting until its bank document is corrected. Affiliation lasts one year; a lapsed club can't open gradings.</p>`,
+    narr: () => `<p>Taekwondo Malaysia checks the SSM name, the bank account and the head coach. To open a club, the head coach must hold <b>4th Dan or above</b> and be an active black belt member. Coach Hafiz is 4th Dan, valid to 31 Dec.</p><p>All decisions share one Approvals queue. A second application, from Kuching, stays waiting until its bank document is corrected. Affiliation lasts one year; a lapsed club can't open gradings.</p>`,
     loud: () => `${S.app.name}: <b>Approved</b>. ${CFG.base.clubs + 1} clubs.`, tryIt: 'Open Clubs in the left menu and tap View on any club \u2014 the directory stays free of pending applications.',
     ens: () => A.approveClub(), pre: () => { S.view.tm = 'approvals'; S.ui.open = 'SKA'; } },
   { ch: 2, surface: 'club', short: 'Search first', title: 'Search first, type second', refs: ['MB-01', 'NF-01'],
@@ -898,7 +899,7 @@ const STEPS = [
     loud: () => `Arjun · <b>${mem('arjun')?.tm || ''}</b> · ${status(mem('arjun'))}.`, tryIt: 'Tap Re-send card link, then go back to Members and open another student.',
     ens: null, pre: () => { S.view.club = 'profile'; S.ui.prof = 'arjun'; } },
   { ch: 3, surface: 'club', short: 'Create a grading', title: 'A grading starts as a draft the coach fills in', refs: ['GR-01', 'CL-03'],
-    narr: () => `<p>Coach Farid sets up a Kup grading: Saturday 21 Nov at Dewan Komuniti SS2, Master Tan as examiner, 10th to 2nd Kup.</p><p>The examiner must be on Taekwondo Malaysia's panel, and only an affiliated club can create a grading. Clubs can also hold Dan/Poom gradings up to 3rd Dan (limit TBC); higher Dan gradings are run by Taekwondo Malaysia.</p>`,
+    narr: () => `<p>Coach Farid sets up a Kup grading: Saturday 21 Nov at Dewan Komuniti SS2, Master Tan as examiner, 10th to 2nd Kup.</p><p>The examiner must be on Taekwondo Malaysia's panel and hold 4th Dan or above, and only an affiliated club can create a grading. Clubs can also hold Dan/Poom gradings up to 3rd Dan (limit TBC); higher Dan gradings are run by Taekwondo Malaysia.</p>`,
     loud: () => `Examiner <b>on the panel</b> \u00b7 club affiliation valid.`, tryIt: 'Tap Create draft.',
     ens: null, pre: v('club', 'grading') },
   { ch: 3, surface: 'club', short: 'Add students one by one', title: 'Students are added one at a time, and checked as they go in', refs: ['GR-08', 'GR-02'],
@@ -972,7 +973,7 @@ const STEPS = [
 ];
 
 /* ================================================================ replay & modes */
-let THEME = 'auto', LAST_HASH = '';
+let THEME = 'light', LAST_HASH = '';
 function applyTheme() { const r = document.documentElement; if (THEME === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', THEME); }
 function setHash(h) { LAST_HASH = h; try { history.replaceState(null, '', h); } catch (e) {} }
 function replayTo(k) { seed(); for (let i = 0; i <= k; i++) if (STEPS[i].ens) STEPS[i].ens(); }
@@ -982,7 +983,7 @@ function showStep(k, replay) {
   if (replay !== false || S.diverged) replayTo(k); else if (STEPS[k].ens) STEPS[k].ens();
   S.step = k; S.maxDone = Math.max(S.maxDone, k); S.mode = 'guided'; S.diverged = false; S.showRefs = keepRefs;
   S.surface = STEPS[k].surface; STEPS[k].pre();
-  setHash('#s' + (k + 1) + (THEME === 'auto' ? '' : '.' + THEME));
+  setHash('#s' + (k + 1) + (THEME === 'light' ? '' : '.' + THEME));
 }
 function diverge() { if (S.mode === 'guided') S.diverged = true; }
 function doA(fn, msg) { const before = JSON.stringify(S.flags); fn(); if (JSON.stringify(S.flags) !== before) { diverge(); if (msg) toast(msg); } }
@@ -1079,6 +1080,9 @@ function selftest() {
     ok(Object.values(ev('G1').results).filter(r => r === 'Pass').length === 11, '11 passes');
     ok(S.members.filter(m => m.ic === mem('amir').ic).length === 1, 'no duplicate for Amir');
     ok(S.auth === true, 'family signed in with a one-time code');
+    ok(S.clubs.concat([S.app2]).every(c => +c.head.match(/\((\d)/)[1] >= CFG.minHeadDan), 'every head coach is 4th Dan or above');
+    ok(S.events.every(e => +e.examiner.match(/\((\d)/)[1] >= CFG.minExaminerDan), 'every examiner is 4th Dan or above');
+    ok(activeMembers() >= 199990 && activeMembers() <= 200010, 'about 200,000 active members, got ' + activeMembers());
     const b = S.org.bulk; ok(b.ok + b.expired.length + b.mismatch.length === b.total && b.total === 240, 'bulk 231 + 6 + 3 = 240');
     ok(S.invoices.filter(i => i.club === 'HTC').every(i => i.amt === i.items.reduce((a, x) => a + x.amt, 0)), 'every Harimau invoice equals its lines');
     const snap = JSON.stringify([S.members, S.invoices, S.events, S.audit.length, S.org]);
@@ -1104,7 +1108,7 @@ function selftest() {
     const covered = new Set(STEPS.flatMap(s => s.refs));
     const fr = Object.keys(REQ).filter(k => /^(CL|MB|GR|MS|LK|PY)-/.test(k));
     ok(fr.every(k => covered.has(k)), 'all functional requirements cited: missing ' + fr.filter(k => !covered.has(k)).join(','));
-    ok(document.documentElement.getAttribute('data-theme') === null || THEME !== 'auto', 'theme auto by default');
+    ok(document.documentElement.getAttribute('data-theme') === 'light' || THEME !== 'light', 'theme light by default');
   } catch (e) { ok(false, 'selftest threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
   const fails = out.filter(l => l.startsWith('FAIL')).length;
   document.title = (fails ? 'SELFTEST FAIL ' : 'SELFTEST PASS ') + (out.length - fails) + '/' + out.length;
@@ -1115,7 +1119,7 @@ function selftest() {
 function boot() {
   seed();
   const [path, th] = location.hash.replace(/^#/, '').split('.');
-  if (th === 'dark' || th === 'light') THEME = th; applyTheme();
+  if (th === 'dark' || th === 'light' || th === 'auto') THEME = th; applyTheme();
   if (path === 'selftest') { selftest(); return; }
   if (path === 'measure') {
     showStep(0, true); render(); const w = document.documentElement.clientWidth;

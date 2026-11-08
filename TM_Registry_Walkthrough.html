@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taekwondo Malaysia Registry Walkthrough (without levy)</title>
+<style>
+/* Taekwondo Malaysia Registry — guided PRD walkthrough. Standalone, offline, no external requests.
+   Structure: tokens → shell → CFG/seed/A → SCREENS → CHAPTERS/STEPS → replay → selftest → boot. */
+:root{
+  color-scheme:light;
+  --bg:#F4F5F8; --surface:#FFFFFF; --surface-2:#EEF0F4; --ink:#121826; --muted:#5A6476; --line:#DCE0E8;
+  --role:#0B2A5B; --accent:var(--role); --accent-ink:color-mix(in srgb,var(--role) 80%,#000); --accent-soft:color-mix(in srgb,var(--role) 12%,#fff); --accent-on:#FFFFFF;
+  --navy:#0B2A5B; --navy-soft:#E6EDF8;
+  --rail:#0E1B33; --rail-2:#16264A; --rail-ink:#F3F5FA; --rail-muted:#9EAECB; --rail-line:#24375E;
+  --good:#1F8A5B; --good-soft:#E3F5EC; --warn:#A86400; --warn-soft:#FFF3DF; --bad:#C23B3B; --bad-soft:#FBE6E6;
+  --shadow:0 12px 34px rgba(15,26,43,.14);
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0B111C; --surface:#121A29; --surface-2:#1A2436; --ink:#ECEFF4; --muted:#97A2B6; --line:#283448;
+    --accent:color-mix(in srgb,var(--role) 80%,#fff); --accent-ink:color-mix(in srgb,var(--role) 45%,#fff); --accent-soft:color-mix(in srgb,var(--role) 28%,#121A29); --navy-soft:#16264A;
+    --good-soft:#123326; --warn-soft:#3A2A10; --bad-soft:#3A1717; --shadow:0 12px 34px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B111C; --surface:#121A29; --surface-2:#1A2436; --ink:#ECEFF4; --muted:#97A2B6; --line:#283448;
+  --accent:color-mix(in srgb,var(--role) 80%,#fff); --accent-ink:color-mix(in srgb,var(--role) 45%,#fff); --accent-soft:color-mix(in srgb,var(--role) 28%,#121A29); --navy-soft:#16264A;
+  --good-soft:#123326; --warn-soft:#3A2A10; --bad-soft:#3A1717; --shadow:0 12px 34px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);min-height:100vh}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+b{font-weight:700}
+
+/* shell */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--rail);color:var(--rail-ink);border-bottom:1px solid var(--rail-line)}
+.brand{font-weight:800;letter-spacing:.5px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand .mark{width:26px;height:26px;border-radius:7px;background:#fff;display:grid;place-items:center}
+.brand .sub{font-weight:500;color:var(--rail-muted);letter-spacing:0}
+.chaps{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.chaps button,.pills button,.tbtn{border:1px solid var(--rail-line);background:transparent;color:var(--rail-muted);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.chaps button.on,.pills button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-on)}
+.pills{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.pills button{display:flex;align-items:center;gap:6px}.pills button i{width:9px;height:9px;border-radius:9px;background:var(--pc);flex:none}
+.pills button.on{background:var(--pc)!important;border-color:var(--pc)!important;color:#fff!important}.pills button.on i{background:#fff}
+.layout{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:calc(100vh - 54px)}
+.rail{background:var(--rail);color:var(--rail-ink);padding:16px;overflow:auto;border-right:1px solid var(--rail-line)}
+.stage{padding:20px 16px 48px;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .rail{order:2;border-right:0;border-top:1px solid var(--rail-line)}
+  .top{flex-wrap:wrap}
+  .chaps{order:3;flex-basis:100%}
+  .pills{order:4;flex-basis:100%}
+}
+
+/* rail */
+.sc{background:var(--rail-2);border:1px solid var(--rail-line);border-radius:16px;padding:16px}
+.sc-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--rail-muted)}
+.sc-top .chap{color:color-mix(in srgb,var(--role) 45%,#fff);font-weight:700}
+.sc h2{margin:10px 0 8px;font-size:20px;line-height:1.25}
+.sc p{margin:0 0 10px;font-size:14px;color:#C9D3E3}
+.loud{margin-top:10px;background:color-mix(in srgb,var(--role) 30%,transparent);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.loud .k{display:block;font-size:10.5px;font-weight:700;letter-spacing:1px;color:color-mix(in srgb,var(--role) 40%,#fff)}
+.refhead{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:var(--rail-muted)}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ref{font:11px var(--mono);padding:3px 7px;border:1px solid var(--rail-line);border-radius:6px;cursor:help}
+.sc-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-on)}
+.btn.ghost{background:transparent;color:var(--rail-ink);border-color:var(--rail-line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{padding:5px 10px;font-size:13px}
+.journey{margin-top:16px}
+.jc{display:flex;justify-content:space-between;margin:12px 6px 4px;font-size:12px;font-weight:700}
+.jc span+span{color:var(--rail-muted);font-weight:500}
+.js{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--rail-muted);padding:6px 8px;border-radius:8px;font-size:13px}
+.js i{width:8px;height:8px;border-radius:9px;background:var(--rail-line);flex:none}
+.js.done i{background:var(--good)} .js.cur{background:var(--rail-2);color:var(--rail-ink)} .js.cur i{background:var(--accent)}
+.railfoot{margin:18px 6px 0;font-size:12px;color:var(--rail-muted)}
+.railfoot a{color:color-mix(in srgb,var(--role) 40%,#fff)}
+
+/* stage helpers */
+.try,.banner{max-width:640px;width:100%;padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font-size:14px}
+.try .k{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+.banner{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--rail);color:var(--rail-ink)}
+.phone{width:min(390px,100%);height:780px;border-radius:40px;background:#000;padding:10px;box-shadow:0 0 0 5px var(--role),var(--shadow);flex:none}
+.screen{height:100%;border-radius:32px;background:var(--bg);overflow:auto;padding:40px 16px 20px;position:relative}
+.ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ptabs{display:flex;gap:6px;margin-bottom:14px}
+.ptabs button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:7px 4px;font-size:13px;font-weight:700}
+.ptabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.desk{width:100%;max-width:1100px;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--role);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.dbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:9px;background:var(--line)}
+.dbar .url{flex:1;min-width:0;font:12px var(--mono);color:var(--muted);background:var(--surface);border-radius:7px;padding:4px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dhead .who{font-size:13px;color:var(--muted)}
+.dbody{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:500px}
+.dnav{border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px}
+.nv{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+.nv.on{background:var(--accent-soft);color:var(--accent-ink)}
+.nv .n{float:right;background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-left:6px}
+.dmain{padding:18px;min-width:0}
+@media (max-width:700px){.dbody{grid-template-columns:1fr}.dnav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}}
+h1.v{font-size:22px;margin:0 0 6px} h3{font-size:15px;margin:0 0 8px} .lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card.hl{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.card.okc{border-color:var(--good);background:var(--good-soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile .l{font-size:12px;color:var(--muted)} .tile .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums} .tile .s{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted);vertical-align:middle;white-space:nowrap}
+.chip.ok{background:var(--good-soft);color:var(--good)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.acc{background:var(--accent-soft);color:var(--accent-ink)} .chip.nv2{background:var(--navy-soft);color:var(--navy)}
+:root[data-theme="dark"] .chip.nv2{color:#9EC2FF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip.nv2{color:#9EC2FF}}
+.tw{overflow-x:auto} table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top} .t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tr.dim td{opacity:.6}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field .in{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--surface-2);font-size:14px;min-height:38px}
+.check{display:block;position:relative;padding-left:24px;font-size:13px;margin:6px 0}
+.check i{position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:4px;background:var(--good);color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center}
+.check i.x{background:var(--bad)}
+.note{font-size:12.5px;color:var(--muted)}
+.tbc{font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.stack{display:flex;flex-direction:column;gap:8px}
+.mcard{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--navy),#163E80);position:relative;overflow:hidden;margin-bottom:12px}
+.mcard.bb{background:linear-gradient(135deg,#111,#3A3A3A)}
+.mcard .stripe{position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(200,16,46,.55)}
+.mcard .k{font-size:11px;opacity:.75;letter-spacing:.5px}
+.mcard .big{font:700 18px var(--mono);letter-spacing:1px}
+.mcard .rowc{display:flex;gap:12px;align-items:center;position:relative}
+.ava{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.qr{background:#fff;border-radius:10px;padding:6px;display:inline-block}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
+.big-ok{font-size:28px;font-weight:800}
+.bar{height:10px;border-radius:9px;background:var(--surface-2);overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+@media (max-width:600px){.brand .sub{display:none}.brand{white-space:normal}}
+.roleban{width:100%;max-width:1100px;display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:16px;background:var(--role);color:#fff;box-shadow:var(--shadow)}
+.roleban .ic{width:58px;height:58px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.roleban .k{font-size:11px;font-weight:700;letter-spacing:1.5px;opacity:.85}
+.roleban .h{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.3px}
+.roleban .s{font-size:14px;opacity:.92;margin-top:2px}
+@media (max-width:600px){.roleban{padding:12px 14px;gap:12px}.roleban .h{font-size:22px}.roleban .ic{width:44px;height:44px}}
+.rrole{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--role);color:#fff;margin-top:10px}
+.js b.rd{width:7px;height:7px;border-radius:2px;margin-left:auto;background:var(--pc);flex:none}
+.intro{width:100%;max-width:1100px}
+.intro h1{font-size:30px;margin:0 0 6px;letter-spacing:-.3px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:16px 0}
+.rcard{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.rcard .hd{background:var(--pc);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.rcard .hd .nm{font-size:19px;font-weight:800;line-height:1.2}
+.rcard .hd .ap{font-size:12px;opacity:.9}
+.rcard .bd{padding:14px 16px;font-size:14px}
+.rcard ul{margin:6px 0 10px;padding-left:18px}
+.rcard .sw{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--pc);vertical-align:-2px;margin-right:6px}
+.sms{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:14px;box-shadow:var(--shadow)}
+.sms .k{font-size:10.5px;color:var(--muted);letter-spacing:.5px}
+.otp{display:flex;gap:6px;margin:6px 0 12px}.otp span{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font:700 20px var(--mono);background:var(--surface)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+#selftest{white-space:pre-wrap;font:12px var(--mono);padding:16px}
+</style>
+</head>
+<body>
+<div class="top" role="banner">
+  <div class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#0047A0"/><path d="M8 0a8 8 0 0 1 0 16a4 4 0 0 1 0-8a4 4 0 0 0 0-8z" fill="#CD2E3A"/></svg></span>Taekwondo Malaysia Registry<span class="sub">walkthrough · without levy</span></div>
+  <nav class="chaps" id="chaps" aria-label="Chapters"></nav>
+  <div class="pills" id="pills" role="group" aria-label="Surface"></div>
+  <button class="tbtn" id="themeBtn" title="Theme follows your system by default">◐ Auto</button>
+  <button class="tbtn" id="restartBtn">Restart</button>
+</div>
+<div class="layout">
+  <aside class="rail" id="rail" aria-label="Guided walkthrough"></aside>
+  <main class="stage" id="stage"></main>
+</div>
+<div id="toastHost"></div>
+<pre id="selftest" hidden></pre>
+
+<script>
+'use strict';
+/* ================================================================ PRD index */
+const PRD_URL = 'https://claude.ai/artifact/SDRvv1f6fBgXPsD9y7VZLv';
+const REQ = {
+  'CL-01': 'Taekwondo Malaysia registers a club with SSM/ROS number, state and head coach.',
+  'CL-02': 'Clubs apply online; Taekwondo Malaysia approves or rejects with a reason.',
+  'CL-03': 'Club affiliation renews yearly; an expired club cannot open gradings.',
+  'CL-04': 'Taekwondo Malaysia adds coaches to a club; a head coach must hold 4th Dan or above and be an active black belt member.',
+  'CL-05': 'A coach can serve more than one club; data access is per club.',
+  'MB-01': 'Coach registers a member with IC/passport, DOB, guardian and photo.',
+  'MB-02': 'Duplicates are blocked on IC/passport; the coach can claim the existing record.',
+  'MB-03': 'Each member gets a permanent Taekwondo Malaysia number that never changes or gets reused.',
+  'MB-04': 'Club transfers go through a claim request; the old club is notified; Taekwondo Malaysia decides disputes.',
+  'MB-05': 'Members or guardians can view their profile and correct contact details.',
+  'MB-06': 'Legacy TOGS records are imported with their grading history.',
+  'MB-07': 'Coaches open a member profile (details, grade history, e-card) for their own club; re-send or print the card.',
+  'MB-08': 'Officers search any member by name, IC, passport or number and open the same profile across clubs.',
+  'GR-01': 'Coach opens a grading event with date, venue and an examiner of 4th Dan or above from the panel; Taekwondo Malaysia approves it.',
+  'GR-02': 'Only active members with minimum time in grade can be enrolled.',
+  'GR-04': 'Results (pass, fail, absent) are entered per candidate after the event.',
+  'GR-05': 'Taekwondo Malaysia confirms results; a confirmed result updates the grade and history.',
+  'GR-06': 'Clubs hold their own Dan/Poom gradings up to a set level (3rd Dan, TBC) with a Dan-panel examiner; higher Dan by Taekwondo Malaysia; all confirmed by Taekwondo Malaysia.',
+  'GR-07': 'A digital grade certificate with a QR code is issued on confirmation.',
+  'GR-08': 'Candidates are added one at a time and checked on add; a failing one is refused with the reason and never listed.',
+  'MS-01': 'Two membership types, Kup and Black belt, set from the member’s grade.',
+  'MS-02': 'Annual renewal recorded by the club, in bulk or per member.',
+  'MS-03': 'Status is Active, Grace or Expired, with reminders before expiry.',
+  'MS-04': 'A digital membership card with Taekwondo Malaysia number, photo, grade, expiry and QR.',
+  'MS-05': 'Taekwondo Malaysia sets the membership term each year.',
+  'RP-01': 'Taekwondo Malaysia sees active members, renewals due and gradings by club and state.',
+  'MS-06': 'Members and guardians sign in with the phone on record and a one-time SMS code; no password.',
+  'LK-01': 'Public lookup by Taekwondo Malaysia number or IC shows masked name, grade and status only.',
+  'LK-02': 'Lost Taekwondo Malaysia number: IC + DOB sends the number to the registered phone, never on screen.',
+  'LK-03': 'No IC: lookup by passport or name + DOB + club goes to Taekwondo Malaysia for a manual answer.',
+  'LK-04': 'Organizers verify one athlete by Taekwondo Malaysia number or by scanning the card QR.',
+  'LK-05': 'Organizers upload an entry list and get status and grade per row.',
+  'LK-06': 'Taekwondo Malaysia answers queries in a ticket inbox with an SLA timer.',
+  'LK-07': 'Organizer accounts are approved by Taekwondo Malaysia; every verification is logged.',
+  'NF-01': 'PDPA: consent at registration, guardian consent for under-18s.',
+  'NF-02': 'IC numbers encrypted and masked in all public views.',
+  'NF-03': 'Role-based access: club, state, Taekwondo Malaysia and organizer each see only their scope.',
+  'NF-07': 'Bahasa Malaysia and English.',
+  'NF-04': 'An audit log on every grade, status, transfer and payment change.',
+  'NF-05': 'Public lookup is rate-limited to stop IC enumeration.',
+  'OQ-09': 'Open: keep plastic cards alongside the digital card, or go digital only?'
+};
+
+/* ================================================================ config & seed */
+const CFG = {
+  clubMaxDan: 3, graceDays: 30, minMonthsKup: 3, termEnd: '2026-12-31', nextTermEnd: '2027-12-31',
+  base: { members: 199984, clubs: 212 }, minHeadDan: 4, minExaminerDan: 4,                           // national baseline outside the cast
+  slaDays: 2
+};
+const SURF = { intro: 'Intro', tm: 'Taekwondo Malaysia', club: 'Club coach', member: 'Member', org: 'Organizer' };
+const ROLES = {
+  intro: { label: 'Introduction', color: '#0B2A5B', who: 'Meet the four roles before you start', app: 'Guided walkthrough', name: 'Colour guide',
+    ico: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>' },
+  tm: { label: 'Taekwondo Malaysia officer', color: '#C8102E', who: 'Encik Kamal · Registry officer, Taekwondo Malaysia HQ', app: 'Taekwondo Malaysia admin console', name: 'Red',
+    does: ['Approves new clubs and new members', 'Approves and confirms gradings', 'Looks up any member in any club', 'Answers queries and sees national reports'],
+    ico: '<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>' },
+  club: { label: 'Club coach', color: '#1D4ED8', who: 'Coach Farid · Head coach, Harimau Taekwondo Club', app: 'Club portal', name: 'Blue',
+    does: ['Registers new members and opens their profiles', 'Opens gradings and enrols students', 'Enters grading results', 'Records membership renewals'],
+    ico: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8 12h8"/>' },
+  member: { label: 'Member or parent', color: '#0E8A5F', who: 'Puan Rosnah (Aiman\u2019s mother) and other members, on a phone', app: 'Member app', name: 'Green',
+    does: ['Signs in with a code sent to their phone', 'Shows the digital membership card', 'Checks grades and recovers a lost number'],
+    ico: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' },
+  org: { label: 'Competition organizer', color: '#7C3AED', who: 'Daniel · Organizer, Selangor Open 2026', app: 'Verification portal', name: 'Purple',
+    does: ['Verifies one athlete by QR scan', 'Checks a whole entry list in one upload'],
+    ico: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>' }
+};
+function icon(k, sz) { return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ROLES[k].ico}</svg>`; }
+function roleBanner(k) { const r = ROLES[k];
+  return `<div class="roleban"><span class="ic">${icon(k, 32)}</span><div><div class="k">${k === 'intro' ? 'BEFORE YOU START' : 'YOU ARE VIEWING AS'}</div><div class="h">${r.label}</div><div class="s">${esc(r.who)} · ${r.app}</div></div></div>`; }
+const STATES = { HTC: 'Selangor', SKM: 'Selangor', IPH: 'Perak', JBT: 'Johor', SKA: 'Selangor', KHT: 'Sarawak' };
+let S = null;
+
+function M(id, name, short, ic, dob, club, grade, lastGraded, memExp, tm, extra) {
+  return Object.assign({ id, name, short, ic, dob, club, grade, lastGraded, memExp, tm, memType: grade[0] === 'K' ? 'Kup' : 'Black belt',
+    pending: false, hist: lastGraded ? [{ d: lastGraded, g: grade, ev: 'Imported from TOGS' }] : [], phone: '+60 1•-••• ' + ic.slice(-4), kkw: null, claim: null }, extra || {});
+}
+function seed() {
+  S = {
+    clock: new Date(2026, 10, 14, 9, 0),
+    surface: 'intro', view: { intro: 'home', tm: 'dash', club: 'home', member: 'lookup', org: 'verify' },
+    mode: 'guided', step: 0, maxDone: -1, diverged: false, showRefs: true,
+    flags: {}, ui: { toast: null, reg: 'arjun', card: 'arjun', q: 'aiman', club: 'HTC', open: null, clubSel: null, otp: 'phone', prof: null }, auth: false, seq: { inv: 402, rcp: 118, tkt: 219, tm: 61 },
+    clubs: [
+      { id: 'HTC', name: 'Harimau Taekwondo Club', city: 'Petaling Jaya', head: 'Coach Farid (4th Dan)', status: 'Active', affil: '31 Dec 2026' },
+      { id: 'SKM', name: 'SK Taman Megah TKD (school club)', city: 'Petaling Jaya', head: 'Coach Farid (4th Dan)', status: 'Active', affil: '31 Dec 2026' },
+      { id: 'IPH', name: 'Ipoh Dragon Taekwondo', city: 'Ipoh', head: 'Coach Teoh (5th Dan)', status: 'Active', affil: '31 Dec 2026' },
+      { id: 'JBT', name: 'Tebrau Taekwondo Centre', city: 'Johor Bahru', head: 'Coach Ravi (4th Dan)', status: 'Active', affil: '31 Dec 2026' }
+    ],
+    app: { id: 'SKA', name: 'Seri Kembangan TKD Academy', city: 'Seri Kembangan', ssm: '202501034567 (SSM)', head: 'Coach Hafiz (4th Dan)', headTm: 'TM200811402', status: 'draft', ref: null },
+    app2: { id: 'KHT', name: 'Hwarang Taekwondo Kuching', city: 'Kuching', ssm: 'PPM-013-13-22081990 (ROS)', head: 'Coach Wong (5th Dan)', headTm: 'TM200604118', status: 'submitted', ref: 'APP-2026-0139', submitted: '11 Nov, 15:20', issue: 'name on the ROS certificate differs from the club name' },
+    members: [
+      M('aiman', 'Aiman Hakimi bin Rosli', 'Aiman', '150322-10-1187', '2015-03-22', 'HTC', 'K8', '2026-07-18', '2026-12-31', 'TM201907114', { guardian: 'Puan Rosnah' }),
+      M('mei', 'Tan Mei Ling', 'Mei Ling', '100611-14-0526', '2010-06-11', 'HTC', 'K1', '2026-05-16', '2026-12-31', 'TM201702233'),
+      M('hakim', 'Muhammad Hakim bin Azlan', 'Hakim', '130902-10-6631', '2013-09-02', 'HTC', 'K6', '2025-08-09', '2025-12-31', 'TM202001517'),
+      M('sofia', 'Sofia binti Kamal', 'Sofia', '160417-10-2208', '2016-04-17', 'HTC', 'K8', '2026-09-26', '2026-12-31', 'TM202304890'),
+      ...[['danish', 'Danish', 'K9'], ['nurul', 'Nurul', 'K8'], ['weijie', 'Wei Jie', 'K7'], ['priya', 'Priya', 'K6'], ['irfan', 'Irfan', 'K9'], ['aisyah', 'Aisyah', 'K5'],
+        ['junhao', 'Jun Hao', 'K8'], ['kavin', 'Kavin', 'K7'], ['sarah', 'Sarah', 'K4'], ['haziq', 'Haziq', 'K9'], ['enlim', 'Lim En', 'K6']]
+        .map(([id, n, g], i) => M(id, n, n, '1' + (10 + i) + '0' + (1 + (i % 9)) + '1' + (i % 3) + '-10-' + (3100 + i * 37), '201' + (i % 6) + '-0' + (1 + (i % 9)) + '-1' + (i % 9), 'HTC', g, '2026-0' + (4 + (i % 4)) + '-1' + (i % 9), '2026-12-31', 'TM2021' + String(10230 + i * 41))),
+      M('amir', 'Amir Zulkarnain bin Faizal', 'Amir', '120304-10-5521', '2012-03-04', 'IPH', 'K5', '2015-11-21', '2026-12-31', 'TM201503220', { togs: true }),
+      M('kenji', 'Kenji Tanaka', 'Kenji', 'TR1234567 (passport)', '2014-08-30', 'JBT', 'K7', '2026-03-14', '2026-12-31', 'TM202211076', { noIc: true, guardian: 'Mrs Tanaka', phone: '+60 11-••• 6093' })
+    ],
+    arjunForm: { name: 'Arjun a/l Suresh Kumar', ic: '170512-14-0231', dob: '2017-05-12', gender: 'Male', guardian: 'Mr Suresh Kumar', phone: '+60 17-••• 8820' },
+    events: [],
+    invoices: [],
+    tickets: [{ no: 'T-0214', from: 'Coach Teoh, Ipoh Dragon', subject: 'Grading record from 2012 missing for a student', opened: '12 Nov, 16:05', status: 'Open', note: 'Before June 2014 — needs paper cert (OQ-07)' }],
+    lost: null,
+    org: { approved: true, name: 'Selangor Open 2026', who: 'Daniel', single: null, bulk: null, log: [] },
+    audit: [{ t: '14 Nov, 08:00', who: 'System', action: 'Imported', target: 'TOGS', note: 'Legacy instructors, students and gradings since 2014' }]
+  };
+}
+
+/* ================================================================ helpers */
+const pad = n => String(n).padStart(2, '0');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function tick(min) { S.clock = new Date(S.clock.getTime() + min * 60000); }
+function setClock(y, mo, d, h, mi) { const t = new Date(y, mo - 1, d, h, mi); if (t > S.clock) S.clock = t; }
+function dtStr(d = S.clock) { return d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function dayStr(d = S.clock) { return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+function iso(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function isoStr(s) { return s ? dayStr(iso(s)) : '—'; }
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function chip(t, k) { return `<span class="chip ${k || ''}">${t}</span>`; }
+function tile(l, v, s) { return `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`; }
+function table(cols, rows, cls) {
+  return `<div class="tw"><table class="t"><thead><tr>${cols.map(c => `<th class="${c.num ? 'num' : ''}">${c.h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r, ri) => `<tr class="${cls ? cls(ri) : ''}">${cols.map((c, i) => `<td class="${c.num ? 'num' : ''}">${r[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function toast(msg) { S.ui.toast = msg; clearTimeout(toast._t); toast._t = setTimeout(() => { if (S) { S.ui.toast = null; render(); } }, 3000); }
+function mem(id) { return S.members.find(m => m.id === id); }
+function club(id) { return S.clubs.find(c => c.id === id) || (S.app.id === id ? S.app : null); }
+function clubName(id) { const c = club(id); return c ? c.name : id; }
+const KUP = { 10: 'White', 9: 'Yellow tag', 8: 'Yellow', 7: 'Green', 6: 'Green tag', 5: 'Blue', 4: 'Blue tag', 3: 'Red', 2: 'Red tag', 1: 'Red-black' };
+function ord(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
+function gradeLabel(g) { const n = +g.slice(1); return g[0] === 'K' ? `${ord(n)} Kup · ${KUP[n]}` : `${ord(n)} ${g[0] === 'D' ? 'Dan' : 'Poom'}`; }
+function age(m) { const d = iso(m.dob); let a = S.clock.getFullYear() - d.getFullYear(); if (S.clock < new Date(S.clock.getFullYear(), d.getMonth(), d.getDate())) a--; return a; }
+function nextGrade(m) { const n = +m.grade.slice(1); if (m.grade[0] === 'K') return n > 1 ? 'K' + (n - 1) : (age(m) < 15 ? 'P1' : 'D1'); return m.grade[0] + (n + 1); }
+function monthsSince(s) { const d = iso(s); return (S.clock.getFullYear() - d.getFullYear()) * 12 + S.clock.getMonth() - d.getMonth() - (S.clock.getDate() < d.getDate() ? 1 : 0); }
+function status(m) {
+  if (m.pending) return 'Pending';
+  const exp = iso(m.memExp), grace = new Date(exp.getTime() + CFG.graceDays * 864e5);
+  if (S.clock <= new Date(exp.getTime() + 864e5 - 1)) return 'Active';
+  return S.clock <= grace ? 'Grace' : 'Expired';
+}
+function statusChip(m) { const s = status(m); return chip(s, s === 'Active' ? 'ok' : s === 'Grace' || s === 'Pending' ? 'warn' : 'bad'); }
+function maskName(n) { return n.split(' ').map((w, i) => i === 0 || w.length <= 3 ? w : w[0] + '•••').join(' '); }
+function maskIc(ic) { return ic.includes('-') ? ic.slice(0, 7) + '••-••••' : ic.slice(0, 2) + '•••••••'; }
+function maskTm(tm) { return tm.slice(0, 6) + '•••' + tm.slice(-2); }
+function lastDate(m) { return m.lastGraded || (m.hist.length ? m.hist[m.hist.length - 1].d : null); }
+function canAdd(m, e) {
+  if (e.cands.includes(m.id)) return 'already on the list';
+  if (m.pending) return 'registration is still waiting for Taekwondo Malaysia';
+  const st = status(m);
+  if (st !== 'Active') return `membership ${st === 'Expired' ? 'expired' : 'ended'} on ${isoStr(m.memExp)}${st === 'Grace' ? ' (grace period)' : ''}. Renew it first, then add again`;
+  if (m.grade[0] !== 'K' || m.grade === 'K1') return `${gradeLabel(m.grade)} \u2192 ${gradeLabel(nextGrade(m))} is a black belt grading, and this one covers ${e.levels} only. Add them to a Dan/Poom grading instead (clubs can hold these up to ${ord(CFG.clubMaxDan)} Dan)`;
+  const d = lastDate(m); if (!d) return 'no grading or joining date on record';
+  const mo = monthsSince(d);
+  if (mo < CFG.minMonthsKup) return `${m.lastGraded ? 'last graded' : 'joined'} ${isoStr(d)}, ${mo} month${mo === 1 ? '' : 's'} ago. The minimum is ${CFG.minMonthsKup} months`;
+  return null;
+}
+function qr(seedStr, size) {
+  let h = 0; for (const c of seedStr) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 21, cell = size / n; let r = '';
+  const finder = (x, y) => (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x > 13 ? x - 14 : x, fy = y > 13 ? y - 14 : y; on = fx === 0 || fy === 0 || fx === 6 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    else { h = (h * 1103515245 + 12345) >>> 0; on = (h >>> 16) % 2 === 0; }
+    if (on) r += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`;
+  }
+  return `<span class="qr"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="#111" role="img" aria-label="Demo QR code">${r}</svg></span>`;
+}
+
+/* ================================================================ ledger & actions
+   Every state change goes through A.*. Each is guarded so it is idempotent: replay depends on it. */
+function audit(action, target, note, who) { S.audit.unshift({ t: dtStr(), who: who || 'System', action, target, note }); }
+function renewalsDue(clubId) { const st = clubStats(); return Object.entries(st).filter(([k]) => !clubId || k === clubId).reduce((a, [, v]) => a + v.active, 0); }
+function clubStats() {
+  const htc = S.members.filter(m => m.club === 'HTC');
+  return { HTC: { members: htc.length, active: htc.filter(m => status(m) === 'Active').length, gradings: S.events.filter(e => e.club === 'HTC' && e.status === 'Confirmed').length },
+    SKM: { members: 26, active: 26, gradings: 1 }, IPH: { members: 148, active: 139, gradings: 6 }, JBT: { members: 96, active: 88, gradings: 4 },
+    ...(S.app.status === 'approved' ? { SKA: { members: 0, active: 0, gradings: 0 } } : {}) };
+}
+function ev(id) { return S.events.find(e => e.id === id); }
+
+const A = {
+  applyClub() { if (S.flags.applied) return; S.flags.applied = true; tick(25); S.app.status = 'submitted'; S.app.ref = 'APP-2026-0142';
+    audit('Club application', S.app.name, 'Submitted online with SSM and head coach', 'Coach Hafiz'); },
+  approveClub() { if (S.flags.clubOk) return; A.applyClub(); S.flags.clubOk = true; tick(95); S.app.status = 'approved';
+    S.clubs.push({ id: 'SKA', name: S.app.name, city: S.app.city, head: S.app.head, status: 'Active', affil: '31 Dec 2026' });
+    audit('Club approved', S.app.name, 'SSM verified · head coach is 4th Dan or above', 'Encik Kamal'); },
+  registerArjun() { if (S.flags.arjun) return; S.flags.arjun = true; S.ui.club = 'HTC'; tick(40);
+    const f = S.arjunForm;
+    S.members.push(M('arjun', f.name, 'Arjun', f.ic, f.dob, 'HTC', 'K10', null, CFG.termEnd, null, { pending: true, guardian: f.guardian, phone: f.phone, consent: dtStr() }));
+    audit('Member registered', 'Arjun', 'New record, guardian consent captured (PDPA)', 'Coach Farid'); },
+  claimAmir() { if (S.flags.claim) return; S.flags.claim = true; tick(6); mem('amir').claim = { by: 'HTC', at: dtStr(), status: 'Waiting for Ipoh Dragon' };
+    audit('Transfer requested', 'Amir', 'Ipoh Dragon → Harimau · old club notified', 'Coach Farid'); },
+  approveArjun() { if (S.flags.arjunOk) return; A.registerArjun(); S.flags.arjunOk = true; tick(120);
+    const m = mem('arjun'); m.pending = false; m.tm = 'TM2611' + String(S.seq.tm++).padStart(5, '0'); m.hist = [{ d: '2026-11-14', g: 'K10', ev: 'Joined Harimau' }];
+    audit('Taekwondo Malaysia number issued', 'Arjun', m.tm + ' · Kup member to ' + isoStr(m.memExp), 'Encik Kamal'); },
+  signIn() { if (S.flags.auth) return; A.approveArjun(); S.flags.auth = true; S.auth = true; tick(4);
+    audit('Member sign-in', 'Arjun', 'One-time code to ' + S.arjunForm.phone, 'Mr Suresh Kumar'); },
+  resend(id) { if (S.flags['resend_' + id]) return; const m = mem(id); if (!m || !m.tm) return; S.flags['resend_' + id] = true; tick(1);
+    audit('Card link re-sent', m.short, 'SMS to ' + m.phone, S.surface === 'tm' ? 'Encik Kamal' : 'Coach Farid'); },
+  createEvent() { if (S.flags.event) return; S.flags.event = true; setClock(2026, 11, 15, 10, 0);
+    S.events.push({ id: 'G1', club: 'HTC', title: 'Harimau Kup grading', date: '2026-11-21', time: '9:00 am \u2013 1:00 pm', venue: 'Dewan Komuniti SS2, PJ', examiner: 'Master Tan Boon Kiat (6th Dan)', levels: '10th \u2013 2nd Kup', status: 'Draft', cands: [], refused: [], results: {} });
+    audit('Grading created', 'Harimau Kup grading', 'Draft for 21 Nov 2026', 'Coach Farid'); },
+  addCand(id) { A.createEvent(); const e = ev('G1'), m = mem(id); if (!m || e.status !== 'Draft' || S.flags['add_' + id]) return false; tick(1);
+    const why = canAdd(m, e); S.ui.lastAdd = { id, ok: !why, why };
+    if (why) { if (!e.refused.some(r => r.id === id)) { e.refused.push({ id, why }); audit('Candidate refused', m.short, why, 'Registry check'); } return false; }
+    S.flags['add_' + id] = true; e.cands.push(id); return true; },
+  addRest() { A.createEvent(); const e = ev('G1');
+    S.members.filter(m => m.club === 'HTC' && !e.cands.includes(m.id) && !canAdd(m, e)).forEach(m => A.addCand(m.id)); },
+  submitEvent() { if (S.flags.submitted) return; A.addRest(); S.flags.submitted = true; tick(6); const e = ev('G1'); e.status = 'Submitted'; S.ui.lastAdd = null;
+    audit('Grading submitted', e.title, `${e.cands.length} candidates`, 'Coach Farid'); },
+  approveEvent() { if (S.flags.eventOk) return; A.submitEvent(); S.flags.eventOk = true; setClock(2026, 11, 16, 9, 30); ev('G1').status = 'Approved';
+    audit('Grading approved', 'Harimau Kup grading', 'Examiner on Taekwondo Malaysia panel \u00b7 club affiliation valid \u00b7 list checked', 'Encik Kamal'); },
+  results() { if (S.flags.results) return; A.approveEvent(); S.flags.results = true; setClock(2026, 11, 21, 15, 30);
+    const e = ev('G1'); e.cands.forEach(id => { e.results[id] = id === 'kavin' ? 'Absent' : 'Pass'; }); e.status = 'Results in';
+    audit('Results entered', 'Harimau Kup grading', `${Object.values(e.results).filter(r => r === 'Pass').length} pass, 1 absent`, 'Coach Farid'); },
+  confirm() { if (S.flags.confirm) return; A.results(); S.flags.confirm = true; setClock(2026, 11, 23, 10, 15);
+    const e = ev('G1'); e.status = 'Confirmed';
+    e.cands.forEach(id => { if (e.results[id] !== 'Pass') return; const m = mem(id); const g = nextGrade(m); m.grade = g; m.lastGraded = e.date; m.hist.unshift({ d: e.date, g, ev: e.title, cert: 'CERT-26-' + m.tm.slice(-5) }); });
+    audit('Results confirmed', 'Harimau Kup grading', `${e.cands.length - 1} grades updated · certificates issued`, 'Encik Kamal'); },
+  danPass() { if (S.flags.dan) return; A.confirm(); S.flags.dan = true; setClock(2026, 11, 28, 16, 0);
+    S.events.push({ id: 'D1', club: 'HTC', title: 'Harimau Dan/Poom grading', date: '2026-11-28', venue: 'Harimau dojo, SS2 PJ', examiner: 'Grandmaster Lim Chee Wah (8th Dan, Taekwondo Malaysia Dan panel)', status: 'Confirmed', cands: ['mei'], results: { mei: 'Pass' } });
+    const m = mem('mei'); m.grade = 'D1'; m.lastGraded = '2026-11-28'; m.hist.unshift({ d: '2026-11-28', g: 'D1', ev: 'Harimau Dan/Poom grading', cert: 'CERT-26-D' + m.tm.slice(-4) });
+    audit('Dan result confirmed', 'Mei Ling', '1st Dan · club Dan grading · examiner on Dan panel', 'Encik Kamal'); },
+  switchBB() { if (S.flags.bb) return; A.danPass(); S.flags.bb = true; tick(5);
+    const m = mem('mei'); m.memType = 'Black belt'; m.kkw = 'Applied via Taekwondo Malaysia · number pending';
+    audit('Membership type changed', 'Mei Ling', 'Kup \u2192 Black belt \u00b7 renews as black belt member from 2027'); },
+  lost() { if (S.flags.lost) return; A.switchBB(); S.flags.lost = true; setClock(2026, 12, 2, 20, 40);
+    S.lost = { who: 'aiman', to: mem('aiman').phone, at: dtStr() }; audit('Taekwondo Malaysia number re-sent', 'Aiman', 'IC + DOB matched · SMS to phone on record', 'Public lookup'); },
+  ticket() { if (S.flags.ticket) return; A.lost(); S.flags.ticket = true; setClock(2026, 12, 3, 9, 10);
+    S.tickets.unshift({ no: 'T-0' + (S.seq.tkt++), from: 'Mrs Tanaka (parent)', subject: 'Lost card · son has passport, no MyKad', opened: dtStr(), status: 'Open', note: 'Passport TR12••••7 · DOB 30 Aug 2014 · Tebrau TC', who: 'kenji' });
+    audit('Ticket opened', 'Kenji', 'No IC — routed to Taekwondo Malaysia inbox', 'Public lookup'); },
+  answer() { if (S.flags.answered) return; A.ticket(); S.flags.answered = true; tick(95);
+    const t = S.tickets.find(x => x.who === 'kenji'); t.status = 'Answered'; t.answered = dtStr(); t.reply = 'Identity checked with Tebrau TC. Taekwondo Malaysia number sent to the email on record.';
+    audit('Ticket answered', 'Kenji', `${t.no} · within ${CFG.slaDays}-day SLA`, 'Encik Kamal'); },
+  verify() { if (S.flags.verify) return; A.answer(); S.flags.verify = true; setClock(2026, 12, 5, 8, 20);
+    const m = mem('aiman'); S.org.single = { id: 'aiman', at: dtStr(), status: status(m), grade: m.grade };
+    S.org.log.unshift({ t: dtStr(), how: 'QR scan', who: m.short + ' · ' + maskTm(m.tm), res: status(m) + ' · ' + gradeLabel(m.grade) });
+    audit('Verification', 'Aiman', 'Selangor Open 2026 · QR scan', 'Daniel (organizer)'); },
+  bulk() { if (S.flags.bulk) return; A.verify(); S.flags.bulk = true; tick(12);
+    const expired = [['Hakim', 'Harimau TC', mem('hakim').memExp], ['Nadia', 'Tebrau TC', '2025-12-31'], ['Yusof', 'Ipoh Dragon', '2025-12-31'], ['Chloe', 'Tebrau TC', '2025-12-31'], ['Farhan', 'Kuantan TKD', '2025-12-31'], ['Ravi J.', 'Ipoh Dragon', '2025-12-31']];
+    const mismatch = [['Sofia', 'Harimau TC', '7th Kup', gradeLabel(mem('sofia').grade)], ['Iman', 'Tebrau TC', '1st Dan', '1st Kup · Red-black'], ['Kai Xuan', 'Ipoh Dragon', '5th Kup', '6th Kup · Green tag']];
+    S.org.bulk = { file: 'selangor-open-entries.csv', total: 240, expired, mismatch, ok: 240 - expired.length - mismatch.length, at: dtStr() };
+    S.org.log.unshift({ t: dtStr(), how: 'CSV upload', who: '240 entries', res: `${S.org.bulk.ok} verified · ${expired.length} expired · ${mismatch.length} mismatch` });
+    audit('Bulk verification', 'Selangor Open 2026', '240 rows checked', 'Daniel (organizer)'); },
+  remind() { if (S.flags.remind) return; A.bulk(); S.flags.remind = true; setClock(2026, 12, 7, 9, 0);
+    audit('Renewal reminders sent', 'All clubs', `${renewalsDue()} memberships end 31 Dec 2026`, 'Encik Kamal'); }
+};
+
+/* ================================================================ frames */
+function phone(inner) { return `<div class="phone"><div class="screen">${inner}</div></div>`; }
+function desk(url, badge, who, nav, main) {
+  return `<div class="desk"><div class="dbar"><div class="dots"><i></i><i></i><i></i></div><div class="url">https://${url}</div>${badge}</div>
+  ${who ? `<div class="dhead">${who}</div>` : ''}<div class="dbody"><nav class="dnav">${nav}</nav><div class="dmain">${main}</div></div></div>`;
+}
+function nb(surf, key, label, n) { return `<button class="nv ${S.view[surf] === key ? 'on' : ''}" data-act="nav" data-arg="${surf}:${key}">${label}${n ? `<span class="n">${n}</span>` : ''}</button>`; }
+
+/* ---------------- Taekwondo Malaysia console */
+function tmNav() {
+  return nb('tm', 'dash', 'Dashboard') + nb('tm', 'approvals', 'Approvals', approvalItems().filter(i => i.pending).length) + nb('tm', 'members', 'Members') + nb('tm', 'clubs', 'Clubs') +
+    nb('tm', 'inbox', 'Query inbox', S.tickets.filter(t => t.status === 'Open').length) + nb('tm', 'reports', 'Reports') + nb('tm', 'audit', 'Audit log') + nb('tm', 'open', 'Open items');
+}
+function pendingApps() { return [S.app, S.app2].filter(a => a.status === 'submitted'); }
+function decidedAt(action, target) { return S.audit.find(x => x.action === action && x.target === target)?.t || ''; }
+function appCard(a) {
+  const ok = !a.issue;
+  return `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(a.name)} ${chip(a.ref, 'nv2')}</h3>${a.status === 'approved' ? chip('Approved', 'ok') : chip('Waiting for Taekwondo Malaysia', 'warn')}</div>
+    <p class="note">${esc(a.city)}, ${STATES[a.id]} · head coach ${esc(a.head)} · ${a.headTm} · submitted ${a.submitted || decidedAt('Club application', a.name)}</p>
+    <h3 style="margin-top:10px">Approval checklist</h3>
+    <div class="check"><i class="${ok ? '' : 'x'}">${ok ? '✓' : '!'}</i>${ok ? `Business registration ${esc(a.ssm)} \u2014 name matches the club` : `Business registration ${esc(a.ssm)} \u2014 <b>${esc(a.issue)}</b>`}</div>
+    <div class="check"><i>✓</i>Head coach holds <b>${ord(CFG.minHeadDan)} Dan or above</b> and is an active black belt member (${a.head.match(/\((.*)\)/)[1]}, valid to 31 Dec 2026)</div>
+    <div class="check"><i>✓</i>Affiliation runs to ${dayStr(iso(CFG.termEnd))} and renews yearly</div>
+    ${a.status === 'submitted' ? `<div class="row" style="margin-top:8px">${a.id === 'SKA' ? `<button class="btn pri" data-act="approveClub">Approve club</button>` : `<button class="btn pri" disabled>Approve club</button><button class="btn" data-act="noop">Ask for a corrected registration document</button>`}<button class="btn" data-act="noop">Reject with reason…</button></div>`
+      : `<p class="note">Approved ${decidedAt('Club approved', a.name)}. The club can now register members and open gradings.</p>`}`;
+}
+function approvalItems() {
+  const items = [];
+  for (const a of [S.app2, S.app]) if (a.status !== 'draft')
+    items.push({ id: a.id, kind: 'Club application', title: a.name, from: a.head, since: a.submitted || decidedAt('Club application', a.name), pending: a.status === 'submitted', decision: 'Approved ' + decidedAt('Club approved', a.name), card: () => appCard(a) });
+  const ar = mem('arjun');
+  if (ar) {
+    items.push({ id: 'arjun', kind: 'New member', title: ar.name, from: clubName(ar.club), since: ar.consent, pending: ar.pending, decision: 'Approved ' + decidedAt('Taekwondo Malaysia number issued', 'Arjun'),
+      card: () => `<h3>${esc(ar.name)} ${ar.pending ? chip('Waiting', 'warn') : chip(ar.tm, 'ok')}</h3><p class="note">${maskIc(ar.ic)} · ${clubName(ar.club)} · guardian ${esc(ar.guardian)}</p>
+        <div class="check"><i>✓</i>No other record with this IC</div><div class="check"><i>✓</i>Guardian consent recorded ${ar.consent}</div>
+        ${ar.pending ? `<button class="btn pri sm" data-act="approveArjun">Approve & issue Taekwondo Malaysia no.</button>` : ''}` }); }
+  const g = ev('G1');
+  if (g && g.status !== 'Draft') {
+    const gcard = () => `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${g.title} · ${isoStr(g.date)}</h3>${chip(g.status, g.status === 'Confirmed' ? 'ok' : 'warn')}</div>
+      <p class="note">${g.venue} · examiner ${g.examiner}</p>
+      ${g.status === 'Submitted' || g.status === 'Approved' ? `<div class="check"><i>✓</i>Examiner is on Taekwondo Malaysia's panel and holds ${ord(CFG.minExaminerDan)} Dan or above</div><div class="check"><i>✓</i>Harimau's affiliation is valid to 31 Dec 2026</div>
+        <div class="check"><i>✓</i><b>${g.cands.length} candidates</b>, each checked when the coach added them (${g.refused.length} refused at entry, never listed)</div>
+        ${table([{ h: 'Candidate' }, { h: 'From' }, { h: 'To' }], g.cands.map(id => [esc(mem(id).short), gradeLabel(mem(id).grade), gradeLabel(nextGrade(mem(id)))]))}
+        ${g.status === 'Submitted' ? `<div class="row" style="margin-top:10px"><button class="btn pri sm" data-act="approveEvent">Approve grading</button><button class="btn sm" data-act="noop">Return with reason\u2026</button></div>` : ''}` : ''}
+      ${g.status === 'Results in' || g.status === 'Confirmed' ? table([{ h: 'Candidate' }, { h: 'From' }, { h: 'Result' }, { h: 'Now' }],
+        g.cands.map(id => { const m = mem(id), r = g.results[id]; const from = g.status === 'Confirmed' && r === 'Pass' ? m.hist[1]?.g || '' : m.grade;
+          return [esc(m.short), gradeLabel(from), chip(r, r === 'Pass' ? 'ok' : 'warn'), g.status === 'Confirmed' && r === 'Pass' ? `<b>${gradeLabel(m.grade)}</b>` : '—']; })) : ''}
+      ${g.status === 'Results in' ? `<div class="row" style="margin-top:10px"><button class="btn pri" data-act="confirm">Confirm ${Object.values(g.results).filter(r => r === 'Pass').length} results</button></div>` : ''}`;
+    const resultsStage = g.status === 'Results in' || g.status === 'Confirmed';
+    items.push({ id: 'G1', kind: resultsStage ? 'Grading results' : 'Grading event', title: g.title + ' · ' + isoStr(g.date), from: 'Coach Farid', since: g.status === 'Results in' ? decidedAt('Results entered', g.title) : decidedAt('Grading event', g.title),
+      pending: g.status === 'Submitted' || g.status === 'Results in', decision: g.status === 'Confirmed' ? 'Results confirmed ' + decidedAt('Results confirmed', g.title) : 'Event approved ' + decidedAt('Grading approved', g.title), card: gcard });
+  }
+  const d = ev('D1');
+  if (d) { const m = mem('mei');
+    items.push({ id: 'D1', kind: 'Grading results', title: 'Dan grading · ' + m.short, from: 'Coach Farid', since: '', pending: false, decision: 'Confirmed ' + decidedAt('Dan result confirmed', 'Mei Ling'),
+      card: () => `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${d.title} · ${isoStr(d.date)}</h3>${chip('Confirmed', 'ok')}</div>
+        <div class="check"><i>✓</i>Club Dan/Poom grading within the club limit of ${ord(CFG.clubMaxDan)} Dan <span class="tbc" title="Club limit TBC by Taekwondo Malaysia (OQ-11)">TBC \u00b7 OQ-11</span></div>
+        <div class="check"><i>✓</i>Examiner <b>${d.examiner}</b> \u2014 ${ord(CFG.minExaminerDan)} Dan or above required</div>
+        <div class="check"><i>✓</i>${esc(m.name)}, age ${age(m)} → <b>${gradeLabel(m.grade)}</b> (15 and over: Dan, not Poom)</div>` }); }
+  return items;
+}
+function tmDesk(path, main) { return desk('registry.example/admin/' + path, chip('Taekwondo Malaysia staff only', 'acc'), `<span class="who">Signed in as <b>Encik Kamal</b> · Registry officer, Taekwondo Malaysia HQ</span><span class="who">${dtStr()} · ${chip('BM | EN')}</span>`, tmNav(), main); }
+function activeMembers() { return CFG.base.members + S.members.filter(m => status(m) === 'Active').length; }
+
+/* ---------------- club portal */
+function clubNav() {
+  return nb('club', 'home', 'Dashboard') + nb('club', 'members', 'Members') + nb('club', 'register', 'Register member') + nb('club', 'grading', 'Grading') +
+    nb('club', 'apply', 'Club application');
+}
+function clubDesk(path, main) {
+  const sw = `<span class="who">Coach Farid · club: ${['HTC', 'SKM'].map(c => `<button class="btn sm ${S.ui.club === c ? 'pri' : ''}" data-act="club" data-arg="${c}">${c === 'HTC' ? 'Harimau TC' : 'SK Taman Megah'}</button>`).join(' ')}</span>`;
+  return desk('registry.example/club/' + path, chip('Club portal', 'nv2'), sw + `<span class="who">${dtStr()}</span>`, clubNav(), main);
+}
+
+/* ---------------- member phone */
+function memberTabs() {
+  return `<div class="ptop"><b>Taekwondo Malaysia Registry</b>${chip('BM | EN')}</div><div class="ptabs">${[['lookup', 'Check'], ['card', 'My card'], ['lost', 'Lost number']].map(([k, l]) =>
+    `<button class="${S.view.member === k ? 'on' : ''}" data-act="nav" data-arg="member:${k}">${l}</button>`).join('')}</div>`;
+}
+
+/* ---------------- organizer */
+function orgDesk(path, main) {
+  return desk('registry.example/verify/' + path, chip('Approved organizer', 'ok'), `<span class="who"><b>Daniel</b> · ${S.org.name}</span><span class="who">Account approved by Taekwondo Malaysia · every check is logged</span>`,
+    nb('org', 'verify', 'Verify athlete') + nb('org', 'bulk', 'Bulk check') + nb('org', 'log', 'Verification log'), main);
+}
+
+/* ---------------- shared member card + profile */
+function cardHtml(m) {
+  const bb = m.memType === 'Black belt';
+  return `<div class="mcard ${bb ? 'bb' : ''}"><div class="stripe"></div><div class="rowc"><div class="ava">${m.short.split(' ').map(w => w[0]).join('')}</div><div><div class="k">TAEKWONDO MALAYSIA · ${bb ? 'BLACK BELT MEMBER' : 'KUP MEMBER'}</div><b>${esc(m.name)}</b></div></div>
+    <div style="margin-top:14px" class="k">TAEKWONDO MALAYSIA NUMBER</div><div class="big">${m.tm}</div>
+    <div class="rowc" style="justify-content:space-between;margin-top:10px"><div><div class="k">GRADE</div><b>${gradeLabel(m.grade)}</b><div class="k" style="margin-top:6px">VALID TO</div><b>${isoStr(m.memExp)}</b></div>${qr(m.tm, 84)}</div>
+    ${bb ? `<div class="k" style="margin-top:8px">KUKKIWON: ${esc(m.kkw)}</div>` : ''}</div>`;
+}
+function profileHtml(m, scope) {
+  const f = (l, val) => `<div class="field"><label>${l}</label><div class="in">${val}</div></div>`;
+  const resent = S.flags['resend_' + m.id];
+  return `<div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:18px">${esc(m.name)}</h3>${statusChip(m)}</div>
+    <p class="note">${m.tm || 'Number issued on approval'} · ${clubName(m.club)} · ${m.memType} member to ${isoStr(m.memExp)}</p>
+    <div class="pgrid"><div>
+      <div class="grid2">${f(m.noIc ? 'Passport' : 'MyKad / MyKid', maskIc(m.ic))}${f('Date of birth', isoStr(m.dob) + ' · age ' + age(m))}${f(m.guardian ? 'Guardian' : 'Contact', esc(m.guardian || m.short))}${f('Phone on record', esc(m.phone))}</div>
+      ${m.claim ? `<div class="card hl" style="margin-top:4px"><b>Transfer request</b><p class="note" style="margin:4px 0 0">${clubName(m.club)} → ${clubName(m.claim.by)} · requested ${m.claim.at} · ${m.claim.status}</p></div>` : ''}
+      <h3 style="margin-top:6px">Grade history</h3>${m.hist.length ? table([{ h: 'Grade' }, { h: 'Date' }, { h: 'Event' }], m.hist.map(x => [gradeLabel(x.g), isoStr(x.d), esc(x.ev) + (x.cert ? ' · ' + x.cert : '')])) : '<p class="note">No gradings yet.</p>'}
+    </div><div>
+      ${m.tm ? cardHtml(m) : '<div class="card"><p class="note">The e-card appears once Taekwondo Malaysia approves the registration.</p></div>'}
+      ${m.tm ? `<div class="row">${resent ? chip('Card link re-sent to ' + esc(m.phone), 'ok') : `<button class="btn pri sm" data-act="resend" data-arg="${m.id}">Re-send card link</button>`}${scope === 'club' ? `<button class="btn sm" data-act="noop">Print card (PDF)</button>` : `<button class="btn sm" data-act="nav" data-arg="tm:audit">Audit trail</button>`}</div>` : ''}
+    </div></div>`;
+}
+
+/* ================================================================ screens */
+const SCREENS = {
+  intro: {
+    home() {
+      const roleCard = k => { const r = ROLES[k]; const chs = CHAPTERS.map((c, i) => STEPS.some(s => s.ch === i && s.surface === k) ? (i + 1) + '. ' + c.name : null).filter(Boolean);
+        return `<div class="rcard" style="--pc:${r.color}"><div class="hd"><span>${icon(k, 30)}</span><div><div class="nm">${r.label}</div><div class="ap">${r.name} · ${r.app}</div></div></div>
+          <div class="bd"><b>${esc(r.who)}</b><ul>${r.does.map(d => `<li>${d}</li>`).join('')}</ul><div class="note">Appears in: ${chs.join(' · ')}</div></div></div>`; };
+      return `<div class="intro"><h1>Taekwondo Malaysia Registry</h1><p class="lead">A clickable walkthrough of the national member registry \u2014 clubs, members, grading and annual membership \u2014 seen through the eyes of four people. Every name, club and fee is a fictional example.</p>
+        <div class="rgrid">${['tm', 'club', 'member', 'org'].map(roleCard).join('')}</div>
+        <div class="card"><h3>How to read it</h3>
+          <div class="check"><i>1</i><span><b>Colour = role.</b> The top bar buttons, the big banner and the frame around each screen take the role\u2019s colour. When the colour changes, you\u2019re looking at someone else\u2019s screen.</span></div>
+          <div class="check"><i>2</i><span><b>The left panel tells the story.</b> One step at a time, with the requirement codes from the PRD each step demonstrates.</span></div>
+          <div class="check"><i>3</i><span><b>\u201cTry it\u201d</b> above each screen says what to tap. Tap <b>Next</b> to move on.</span></div>
+          <div class="check"><i>4</i><span><b>Explore freely</b> lets you click anything and switch roles with the coloured buttons at the top. <b>Resume</b> brings you back.</span></div>
+          <button class="btn pri" data-act="next" style="margin-top:10px">Start the walkthrough \u2192</button></div></div>`;
+    }
+  },
+  tm: {
+    dash() {
+      const pendR = S.events.filter(e => e.status === 'Results in').length;
+      return tmDesk('dashboard', `<h1 class="v">National registry</h1><p class="lead">One record per person, one Taekwondo Malaysia number for life. Figures update as clubs act.</p>
+        <div class="tiles">${tile('Active members', activeMembers().toLocaleString('en'), 'Kup + black belt')}${tile('Affiliated clubs', CFG.base.clubs + (S.app.status === 'approved' ? 1 : 0), 'across Malaysia')}
+        ${tile('Gradings confirmed', S.events.filter(e => e.status === 'Confirmed').length, 'this period')}${tile('Renewals due', renewalsDue(), 'by 31 Dec 2026')}</div>
+        <div class="grid2"><div class="card"><h3>Needs Taekwondo Malaysia today</h3>
+          <div class="check"><i class="${pendingApps().length ? 'x' : ''}">${pendingApps().length ? '!' : '✓'}</i>Club applications waiting: <b>${pendingApps().length}</b></div>
+          <div class="check"><i class="${S.members.some(m => m.pending) ? 'x' : ''}">${S.members.some(m => m.pending) ? '!' : '✓'}</i>New members to approve: <b>${S.members.filter(m => m.pending).length}</b></div>
+          <div class="check"><i class="${pendR ? 'x' : ''}">${pendR ? '!' : '✓'}</i>Grading results to confirm: <b>${pendR}</b></div>
+          <div class="check"><i class="${S.tickets.some(t => t.status === 'Open') ? 'x' : ''}">${S.tickets.some(t => t.status === 'Open') ? '!' : '✓'}</i>Open queries: <b>${S.tickets.filter(t => t.status === 'Open').length}</b></div></div>
+        <div class="card"><h3>Latest activity</h3>${table([{ h: 'When' }, { h: 'What' }, { h: 'Who' }], S.audit.slice(0, 5).map(a => [a.t, `${esc(a.action)} · ${esc(a.target)}`, esc(a.who)]))}</div></div>`);
+    },
+    clubs() {
+      const counts = { HTC: S.members.filter(m => m.club === 'HTC').length, SKM: 26, IPH: 148, JBT: 96, SKA: 0 };
+      const sel = S.ui.clubSel && S.clubs.find(c => c.id === S.ui.clubSel);
+      const waiting = pendingApps().length;
+      let detail = '';
+      if (sel) {
+        const evs = S.events.filter(e => e.club === sel.id), mine = S.members.filter(m => m.club === sel.id);
+        detail = `<div class="card hl"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(sel.name)}</h3><button class="btn sm" data-act="viewClub" data-arg="">Close</button></div>
+          <p class="note">${esc(sel.city)}, ${STATES[sel.id]} · head coach ${esc(sel.head)}</p>
+          <div class="tiles">${tile('Members', counts[sel.id], mine.length ? mine.filter(m => status(m) === 'Active').length + ' active' : '')}${tile('Affiliation', 'to ' + sel.affil, sel.status)}
+          ${tile('Gradings confirmed', (clubStats()[sel.id] || {}).gradings || 0, 'this period')}${tile('Renewals due', renewalsDue(sel.id), 'by 31 Dec 2026')}</div>
+          ${evs.length ? table([{ h: 'Grading' }, { h: 'Date' }, { h: 'Status' }], evs.map(e => [e.title, isoStr(e.date), chip(e.status, e.status === 'Confirmed' ? 'ok' : 'warn')])) : '<p class="note">No gradings this period.</p>'}</div>`;
+      }
+      return tmDesk('clubs', `<h1 class="v">Clubs</h1><p class="lead">Every affiliated club. Tap a club to see its members, renewals and gradings.</p>
+        ${waiting ? `<p class="note">${waiting} club application${waiting > 1 ? 's' : ''} waiting — decided in <a href="#" data-act="nav" data-arg="tm:approvals">Approvals</a>, not here.</p>` : ''}${detail}
+        ${table([{ h: 'Club' }, { h: 'State' }, { h: 'Head coach' }, { h: 'Members', num: true }, { h: 'Affiliation' }, { h: '' }],
+          S.clubs.map(c => [`<b>${esc(c.name)}</b>`, STATES[c.id], esc(c.head), counts[c.id], 'to ' + c.affil, `<button class="btn sm ${S.ui.clubSel === c.id ? 'pri' : ''}" data-act="viewClub" data-arg="${c.id}">View</button>`]))}
+        <p class="note">Coach Farid heads two clubs. Each club's members stay separate (CL-05).</p>`);
+    },
+    approvals() {
+      const items = approvalItems(), pend = items.filter(i => i.pending), done = items.filter(i => !i.pending), open = items.find(i => i.id === S.ui.open);
+      let h = `<h1 class="v">Approvals</h1><p class="lead">One queue for every decision Taekwondo Malaysia makes. Nothing is official until Taekwondo Malaysia approves it.</p>
+        <div class="row" style="margin-bottom:12px">${[['Club application', 'Club applications'], ['New member', 'New members'], ['Grading event', 'Grading events'], ['Grading results', 'Grading results']].map(([k, l]) => { const n = pend.filter(i => i.kind === k).length; return chip(`${l}: ${n}`, n ? 'warn' : ''); }).join(' ')}</div>`;
+      if (open) h += `<div class="card ${open.pending ? 'hl' : 'okc'}"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="note">${open.pending ? 'Reviewing' : 'Viewing'} · ${open.kind}</span><button class="btn sm" data-act="open" data-arg="">Close</button></div>${open.card()}</div>`;
+      h += `<div class="card"><h3>Waiting for you (${pend.length})</h3>${pend.length ? table([{ h: 'Type' }, { h: 'Item' }, { h: 'From' }, { h: 'Since' }, { h: '' }],
+          pend.map(i => [i.kind, `<b>${esc(i.title)}</b>`, esc(i.from), i.since, `<button class="btn sm ${S.ui.open === i.id ? 'pri' : ''}" data-act="open" data-arg="${i.id}">Review</button>`])) : '<p class="note">Nothing waiting.</p>'}</div>`;
+      h += `<div class="card"><h3>Recently decided (${done.length})</h3>${done.length ? table([{ h: 'Type' }, { h: 'Item' }, { h: 'Decision' }, { h: '' }],
+          done.map(i => [i.kind, esc(i.title), chip(i.decision, 'ok'), `<button class="btn sm ${S.ui.open === i.id ? 'pri' : ''}" data-act="open" data-arg="${i.id}">View</button>`])) : '<p class="note">Nothing yet.</p>'}</div>`;
+      return tmDesk('approvals', h);
+    },
+    members() {
+      const quick = [['kenji', 'Passport TR12•••• (Kenji)'], ['amir', 'IC 120304-10-•••• (Amir)'], ['aiman', mem('aiman').tm + ' (Aiman)']].concat(mem('arjun') ? [['arjun', 'Name: Arjun']] : []);
+      const m = S.ui.prof && mem(S.ui.prof);
+      return tmDesk('members', `<h1 class="v">Members</h1><p class="lead">Search any member in any club by name, IC, passport or Taekwondo Malaysia number.</p>
+        <div class="field"><label>Search</label><div class="in">${m ? esc(quick.find(q => q[0] === m.id)?.[1] || m.name) : 'Name, IC, passport or number…'}</div></div>
+        <div class="row" style="margin-bottom:12px">${quick.map(([id, l]) => `<button class="btn sm ${S.ui.prof === id ? 'pri' : ''}" data-act="prof" data-arg="${id}">${esc(l)}</button>`).join('')}</div>
+        ${m ? `<div class="card">${profileHtml(m, 'tm')}</div>` : `<p class="note">Pick a search above. ${(CFG.base.members + S.members.length).toLocaleString('en')} records, one per person.</p>`}`);
+    },
+    inbox() {
+      return tmDesk('inbox', `<h1 class="v">Query inbox</h1><p class="lead">Questions the public lookup can't answer safely come here. SLA: ${CFG.slaDays} working days.</p>
+        ${S.tickets.map(t => `<div class="card ${t.status === 'Open' && t.who ? 'hl' : ''}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${t.no} · ${esc(t.subject)}</h3>${chip(t.status, t.status === 'Open' ? 'warn' : 'ok')}</div>
+          <p class="note">From ${esc(t.from)} · opened ${t.opened}${t.answered ? ' · answered ' + t.answered : ''} · ${esc(t.note)}</p>
+          ${t.reply ? `<div class="card" style="margin:0">${esc(t.reply)}</div>` : t.who ? `<div class="check"><i>✓</i>Match found: ${esc(mem(t.who).name)} · ${clubName(mem(t.who).club)} · ${gradeLabel(mem(t.who).grade)}</div><button class="btn pri sm" data-act="answer">Verify and send Taekwondo Malaysia number</button>` : `<span class="note">SLA clock: 1 day left</span>`}</div>`).join('')}`);
+    },
+    reports() {
+      const st = clubStats(), ids = Object.keys(st);
+      const byState = {}; ids.forEach(id => { const k = STATES[id]; byState[k] = byState[k] || { members: 0, active: 0 }; byState[k].members += st[id].members; byState[k].active += st[id].active; });
+      const maxM = Math.max(...Object.values(byState).map(x => x.members));
+      return tmDesk('reports', `<h1 class="v">Reports</h1><p class="lead">Members, renewals and gradings for every club. Fees are collected outside the registry, as today.</p>
+        <div class="tiles">${tile('Active members', activeMembers().toLocaleString('en'), 'national')}${tile('Renewals due', renewalsDue(), 'these clubs, by 31 Dec 2026')}${tile('Gradings confirmed', ids.reduce((a, k) => a + st[k].gradings, 0), 'these clubs, this period')}${tile('Membership term', '2026', '1 Jan \u2013 31 Dec, set yearly (OQ-01)')}</div>
+        <div class="card"><h3>Members by state</h3>${Object.entries(byState).map(([k, x]) => `<div style="margin:8px 0"><div class="row" style="justify-content:space-between;font-size:13px"><span>${k}</span><span>${x.members} members \u00b7 ${x.active} active</span></div>
+          <div class="bar"><span style="width:${x.active / maxM * 100}%;background:var(--good)"></span><span style="width:${(x.members - x.active) / maxM * 100}%;background:var(--warn)"></span></div></div>`).join('')}</div>
+        <div class="card"><h3>By club</h3>${table([{ h: 'Club' }, { h: 'State' }, { h: 'Members', num: true }, { h: 'Active', num: true }, { h: 'Renewals due', num: true }, { h: 'Gradings', num: true }],
+          ids.map(id => [clubName(id), STATES[id], st[id].members, st[id].active, st[id].active, st[id].gradings]))}
+          ${S.flags.remind ? chip('Renewal reminders sent to all clubs', 'ok') : `<button class="btn pri sm" style="margin-top:10px" data-act="remind">Send renewal reminders to all clubs</button>`}</div>`);
+    },
+    audit() {
+      return tmDesk('audit', `<h1 class="v">Audit log</h1><p class="lead">Append-only. Every row was written by an action in this walkthrough.</p>
+        ${table([{ h: 'When' }, { h: 'Who' }, { h: 'Action' }, { h: 'Target' }, { h: 'Detail' }], S.audit.map(a => [a.t, esc(a.who), esc(a.action), esc(a.target), esc(a.note)]))}`);
+    },
+    open() {
+      return tmDesk('open-items', `<h1 class="v">What it never does — and what's still open</h1><p class="lead">The edges of v1, stated plainly.</p>
+        <div class="grid2"><div class="card"><h3>Never</h3>
+          <div class="check"><i class="x">✕</i>Collect or track membership fees, grading fees or levies \u2014 handled outside the registry, as today</div>
+          <div class="check"><i class="x">✕</i>Bill monthly class fees \u2014 clubs keep that</div>
+          <div class="check"><i class="x">✕</i>Show a full IC or Taekwondo Malaysia number in any public view</div>
+          <div class="check"><i class="x">✕</i>Publish profiles or rankings of minors</div>
+          <div class="check"><i class="x">✕</i>Run competition draws or scoring</div>
+          <div class="check"><i class="x">✕</i>Issue Kukkiwon certificates — it records the number only</div>
+          <div class="check"><i class="x">✕</i>Let one IC be searched hundreds of times — lookup is rate-limited</div></div>
+        <div class="card"><h3>Open with Taekwondo Malaysia</h3>${[['OQ-01', 'Calendar year or 12 months from joining?'], ['OQ-05', 'Do state associations need their own console?'], ['OQ-06', 'Minimum time in grade per level'], ['OQ-07', 'Records before 2015'], ['OQ-08', 'Can organizers see grade without consent?'],
+          ['OQ-09', 'Keep plastic cards, or digital only?'], ['OQ-10', 'Grading submission deadline and late additions'], ['OQ-11', 'Highest Dan a club can grade itself (3rd Dan assumed)'], ['OQ-12', 'Bring fees and levies into the registry in a later phase?']].map(([k, v]) => `<div class="check"><i style="background:var(--warn)">?</i><span><b>${k}</b> ${v}</span></div>`).join('')}</div></div>`);
+    }
+  },
+  club: {
+    home() {
+      const mine = S.members.filter(m => m.club === S.ui.club), g = ev('G1');
+      if (S.ui.club === 'SKM') return clubDesk('sk-taman-megah', `<h1 class="v">SK Taman Megah TKD</h1><p class="lead">Same coach, separate club. Harimau's members are not visible here.</p><div class="tiles">${tile('Members', 26)}${tile('Next grading', '—')}</div>`);
+      return clubDesk('harimau/dashboard', `<h1 class="v">Harimau Taekwondo Club</h1><p class="lead">Petaling Jaya, Selangor · affiliated to 31 Dec 2026</p>
+        <div class="tiles">${tile('Members', mine.length, mine.filter(m => status(m) === 'Active').length + ' active')}${tile('Waiting for Taekwondo Malaysia', mine.filter(m => m.pending).length, 'new registrations')}
+        ${tile('Next grading', g ? isoStr(g.date) : '—', g ? g.status : 'none planned')}${tile('Renewals due', renewalsDue('HTC'), 'by 31 Dec 2026')}</div>
+        <div class="card"><h3>Renewals</h3><p class="note">${mine.filter(m => status(m) === 'Active').length} memberships end on 31 Dec 2026. Reminders go out 30 and 7 days before. Renew in bulk from Members.</p></div>`);
+    },
+    members() {
+      const mine = S.members.filter(m => m.club === 'HTC');
+      return clubDesk('harimau/members', `<h1 class="v">Members</h1><p class="lead">${mine.length} people · status follows the annual membership.</p>
+        ${table([{ h: 'Name' }, { h: 'Taekwondo Malaysia no.' }, { h: 'Grade' }, { h: 'Type' }, { h: 'Valid to' }, { h: 'Status' }, { h: '' }], mine.map(m => [esc(m.name), m.tm || '—', gradeLabel(m.grade), m.memType, isoStr(m.memExp), statusChip(m), `<button class="btn sm" data-act="prof" data-arg="${m.id}">View</button>`]))}`);
+    },
+    profile() {
+      const m = S.ui.prof && mem(S.ui.prof);
+      const back = `<button class="btn sm" data-act="nav" data-arg="club:members">\u2190 Members</button>`;
+      if (!m) return clubDesk('harimau/members', `${back}<p class="note">Pick a member from the list.</p>`);
+      if (m.club !== 'HTC') return clubDesk('harimau/members/' + m.id, `${back}<div class="card hl" style="margin-top:12px"><b>Not a Harimau member</b><p class="note" style="margin:4px 0 0">Coaches only see their own club's members. Taekwondo Malaysia officers can look up anyone.</p></div>`);
+      return clubDesk('harimau/members/' + m.id, `${back}<div class="card" style="margin-top:12px">${profileHtml(m, 'club')}</div>`);
+    },
+    register() {
+      const f = S.arjunForm, a = mem('arjun'), amir = mem('amir');
+      const quick = `<div class="row" style="margin-bottom:12px"><span class="note">Search by IC first:</span>${[['arjun', f.ic], ['amir', amir.ic]].map(([k, ic]) => `<button class="btn sm ${S.ui.reg === k ? 'pri' : ''}" data-act="reg" data-arg="${k}">${ic}</button>`).join('')}</div>`;
+      let body;
+      if (S.ui.reg === 'amir') {
+        body = `<div class="card hl"><h3>Already in the registry</h3><div class="row"><b>${maskName(amir.name)}</b>${chip(amir.tm, 'nv2')}${chip('Imported from TOGS', '')}</div>
+          <p class="note">${gradeLabel(amir.grade)} · ${clubName(amir.club)} · graded since 2015. A second record can't be created for this IC.</p>
+          ${amir.claim ? `<div class="check"><i>✓</i>Transfer requested ${amir.claim.at}. Ipoh Dragon has been notified. If they object, Taekwondo Malaysia decides.</div>` : `<button class="btn pri" data-act="claim">Request transfer to Harimau</button>`}</div>`;
+      } else if (a) {
+        body = `<div class="card ${a.pending ? 'hl' : 'okc'}"><h3>${esc(a.name)} ${a.pending ? chip('Waiting for Taekwondo Malaysia', 'warn') : chip('Approved · ' + a.tm, 'ok')}</h3>
+          <div class="check"><i>✓</i>Guardian consent recorded ${a.consent} (PDPA)</div>
+          <div class="check"><i>✓</i>Kup membership to ${isoStr(a.memExp)}</div></div>`;
+      } else {
+        body = `<div class="card"><div class="check"><i>✓</i>No record for IC ${f.ic}. Start a new member.</div></div>
+          <div class="card"><div class="grid2">${[['Full name', f.name], ['MyKad / MyKid', f.ic], ['Date of birth', isoStr(f.dob)], ['Gender', f.gender], ['Guardian (under 18)', f.guardian], ['Guardian phone', f.phone]]
+            .map(([l, v]) => `<div class="field"><label>${l}</label><div class="in">${esc(v)}</div></div>`).join('')}</div>
+          <div class="field"><label>Photo</label><div class="in">arjun.jpg · 420 KB</div></div>
+          <div class="check"><i>✓</i>Guardian consents to Taekwondo Malaysia processing this data for membership, grading and verification (PDPA 2010)</div>
+          <div class="row" style="margin-top:10px"><button class="btn pri" data-act="register">Register Arjun</button><span class="note">Taekwondo Malaysia approves it and issues the number</span></div></div>`;
+      }
+      return clubDesk('harimau/register', `<h1 class="v">Register a member</h1><p class="lead">Search first, type second. One IC, one record, nationwide.</p>${quick}${body}`);
+    },
+    grading() {
+      const g = ev('G1');
+      const fld = (l, v, extra) => `<div class="field"><label>${l}</label><div class="in">${v}${extra || ''}</div></div>`;
+      if (!g) return clubDesk('harimau/grading/new', `<h1 class="v">Create a grading</h1><p class="lead">Clubs run Kup gradings, and Dan/Poom gradings up to ${ord(CFG.clubMaxDan)} Dan (limit TBC). Higher Dan gradings are run by Taekwondo Malaysia.</p>
+        <div class="card"><div class="grid2">${fld('Date', 'Sat, 21 Nov 2026')}${fld('Time', '9:00 am \u2013 1:00 pm')}${fld('Venue', 'Dewan Komuniti SS2, PJ')}
+          ${fld('Examiner', 'Master Tan Boon Kiat (6th Dan)', ' ' + chip('On Taekwondo Malaysia panel', 'ok'))}${fld('Levels covered', '10th Kup \u2013 2nd Kup')}${fld('Grading type', 'Kup (club grading)')}</div>
+          <div class="check"><i>✓</i>Examiner holds ${ord(CFG.minExaminerDan)} Dan or above (Master Tan: 6th Dan)</div>
+          <div class="check"><i>✓</i>Harimau's affiliation is valid to 31 Dec 2026, so it can create gradings</div>
+          <div class="row" style="margin-top:10px"><button class="btn pri" data-act="createEvent">Create draft</button><span class="note">Next you add students, then submit to Taekwondo Malaysia.</span></div></div>`);
+      const res = g.status === 'Results in' || g.status === 'Confirmed';
+      let h = `<h1 class="v">${g.title}</h1><p class="lead">${isoStr(g.date)} \u00b7 ${g.time} \u00b7 ${g.venue} \u00b7 ${g.examiner} \u00b7 ${g.levels}</p>
+        <div class="row" style="margin-bottom:12px">${['Draft', 'Submitted', 'Approved', 'Results in', 'Confirmed'].map(s => chip(s, s === g.status ? 'acc' : '')).join(' ')}</div>`;
+      if (g.status === 'Draft') {
+        const la = S.ui.lastAdd, lm = la && mem(la.id);
+        const alert = !la ? '' : la.ok ? `<div class="card okc" style="padding:10px 12px"><b>Added ${esc(lm.short)}</b> <span class="note">${gradeLabel(lm.grade)} \u2192 ${gradeLabel(nextGrade(lm))}</span></div>`
+          : `<div class="card" style="padding:10px 12px;border-color:var(--bad);background:var(--bad-soft)"><b style="color:var(--bad)">Can't add ${esc(lm.short)}</b><div style="font-size:13px">${esc(la.why)}.</div></div>`;
+        const pool = S.members.filter(m => m.club === 'HTC' && !g.cands.includes(m.id));
+        h += `<div class="grid2" style="align-items:start"><div class="card"><h3>Add a student</h3><div class="field"><div class="in">Search Harimau members\u2026</div></div>${alert}
+            ${table([{ h: 'Member' }, { h: 'Current grade' }, { h: '' }], pool.map(m => [esc(m.name), gradeLabel(m.grade), `<button class="btn sm" data-act="add" data-arg="${m.id}">Add</button>`]))}</div>
+          <div class="card"><h3>Candidates (${g.cands.length})</h3>${g.cands.length ? table([{ h: 'Candidate' }, { h: 'From \u2192 to' }, { h: '' }],
+              g.cands.map(id => { const m = mem(id); return [esc(m.short), `${gradeLabel(m.grade)} \u2192 <b>${gradeLabel(nextGrade(m))}</b>`, `<button class="btn sm" data-act="removeCand" data-arg="${id}" title="Remove">\u2715</button>`]; })) : '<p class="note">No one yet. Each student is checked the moment you add them.</p>'}
+            <button class="btn pri" data-act="submitEvent" ${g.cands.length ? '' : 'disabled'}>Submit ${g.cands.length} to Taekwondo Malaysia</button></div></div>`;
+        return clubDesk('harimau/grading', h);
+      }
+      if (g.status === 'Submitted') h += `<div class="card"><p class="note" style="margin:0">Submitted with ${g.cands.length} candidates. Waiting for Taekwondo Malaysia to approve.</p></div>`;
+      h += table([{ h: 'Candidate' }, { h: 'Grading for' }, { h: 'Membership' }, { h: res ? 'Result' : '' }],
+        g.cands.map(id => { const m = mem(id), r = g.results[id], cur = g.status === 'Confirmed' && r === 'Pass' ? m.hist[1].g : m.grade;
+          return [esc(m.name), `${gradeLabel(cur)} \u2192 ${gradeLabel(g.status === 'Confirmed' && r === 'Pass' ? m.grade : nextGrade(m))}`, statusChip(m), res ? chip(r, r === 'Pass' ? 'ok' : 'warn') : '']; }));
+      h += `<div class="row" style="margin-top:12px">
+        ${g.status === 'Approved' ? `<button class="btn pri" data-act="results">Enter results</button>` : ''}${g.status === 'Results in' ? chip('Sent to Taekwondo Malaysia for confirmation', 'warn') : ''}${g.status === 'Confirmed' ? chip('Confirmed by Taekwondo Malaysia \u00b7 certificates issued', 'ok') : ''}</div>`;
+      return clubDesk('harimau/grading', h);
+    },
+    apply() {
+      const a = S.app;
+      return desk('registry.example/club/apply', chip('Public · new club', 'nv2'), `<span class="who">Applicant: <b>${a.head}</b></span>`, nb('club', 'apply', 'Club application') + nb('club', 'home', '← Harimau portal'),
+        `<h1 class="v">Apply to affiliate with Taekwondo Malaysia</h1><p class="lead">For clubs, academies and school clubs. Taekwondo Malaysia reviews within 5 working days.</p>
+        ${a.status === 'draft' ? '' : `<div class="card okc"><b>Submitted · ${a.ref}</b><p class="note" style="margin:4px 0 0">${a.status === 'approved' ? 'Approved by Taekwondo Malaysia. Welcome to the registry.' : 'Taekwondo Malaysia will check your SSM and head coach.'}</p></div>`}
+        <div class="card"><div class="grid2">${[['Club name', a.name], ['Town, state', a.city + ', Selangor'], ['SSM / ROS no.', a.ssm], ['Head coach', a.head], ['Head coach Taekwondo Malaysia no.', a.headTm]].map(([l, v]) => `<div class="field"><label>${l}</label><div class="in">${esc(v)}</div></div>`).join('')}</div>
+        ${a.status === 'draft' ? `<button class="btn pri" data-act="apply">Submit application</button>` : ''}</div>`);
+    }
+  },
+  member: {
+    lookup() {
+      const m = mem(S.ui.q);
+      return phone(memberTabs() + `<h1 class="v" style="font-size:20px">Check a grade</h1><p class="lead">Taekwondo Malaysia number or IC. Results show a masked name.</p>
+        <div class="field"><label>Taekwondo Malaysia number or IC</label><div class="in">${m.id === 'aiman' ? m.tm : m.ic}</div></div>
+        <div class="row" style="margin-bottom:12px">${['aiman', 'arjun', 'mei'].filter(id => mem(id) && mem(id).tm).map(id => `<button class="btn sm ${S.ui.q === id ? 'pri' : ''}" data-act="q" data-arg="${id}">${mem(id).short}</button>`).join('')}</div>
+        <div class="card"><div class="row" style="justify-content:space-between"><b>${maskName(m.name)}</b>${statusChip(m)}</div>
+          <div class="big-ok" style="margin:6px 0">${gradeLabel(m.grade)}</div>
+          <div class="note">${clubName(m.club)} · member to ${isoStr(m.memExp)} · last graded ${isoStr(m.lastGraded)}</div></div>
+        ${m.hist.length ? `<h3>Grade history</h3>${m.hist.map(x => `<div class="card" style="padding:10px"><div class="row" style="justify-content:space-between"><b>${gradeLabel(x.g)}</b><span class="note">${isoStr(x.d)}</span></div><div class="note">${esc(x.ev)}${x.cert ? ' · certificate ' + x.cert : ''}</div>${x.cert ? `<div style="margin-top:6px">${qr(x.cert, 64)}</div>` : ''}</div>`).join('')}` : ''}
+        <p class="note">Public check — no sign-in needed. ${S.auth ? `Signed in families can <a href="#" data-act="noop">update phone or email</a>.` : `<a href="#" data-act="nav" data-arg="member:card">Sign in</a> to see your family's cards.`}</p>`);
+    },
+    card() {
+      const ar = mem('arjun');
+      if (!S.auth) {
+        const sms = ar && ar.tm ? `<div class="sms"><div class="k">MESSAGES · ${dtStr()}</div><b>Taekwondo Malaysia</b><div>Arjun's membership is approved. Number ${ar.tm}. View his card: reg.example/c/8F2K</div></div>` : '';
+        return phone(memberTabs() + sms + `<h1 class="v" style="font-size:20px">Sign in</h1><p class="lead">Use the phone number you gave the club. We'll text a 6-digit code \u2014 no password.</p>
+          <div class="field"><label>Phone number on record</label><div class="in">${S.arjunForm.phone}</div></div>
+          ${S.ui.otp === 'code' ? `<label class="note">Code sent by SMS</label><div class="otp">${'482913'.split('').map(d => `<span>${d}</span>`).join('')}</div><button class="btn pri" data-act="signIn" style="width:100%">Sign in</button>`
+            : `<button class="btn pri" data-act="sendCode" style="width:100%">Send code</button>`}
+          <p class="note" style="margin-top:12px">Codes expire after 5 minutes. Changed phone? Ask your club or Taekwondo Malaysia to update the number on record.</p>`);
+      }
+      const m = mem(S.ui.card) || ar || mem('aiman');
+      if (!m.tm) return phone(memberTabs() + `<div class="card"><b>${esc(m.short)}'s card</b><p class="note">Appears once Taekwondo Malaysia approves the registration.</p></div>`);
+      const bb = m.memType === 'Black belt', who = m.guardian ? m.guardian + ' (guardian)' : m.short;
+      return phone(memberTabs() + `<p class="note" style="margin:0 0 6px">Signed in as <b>${esc(who)}</b> · ${esc(m.phone)}</p>
+        <div class="row" style="margin-bottom:10px"><span class="note">Demo \u2014 switch family:</span>${['arjun', 'aiman', 'mei'].filter(id => mem(id) && mem(id).tm).map(id => `<button class="btn sm ${m.id === id ? 'pri' : ''}" data-act="card" data-arg="${id}">${mem(id).short}</button>`).join('')}</div>
+        ${cardHtml(m)}
+        <div class="card">${statusChip(m)} <span class="note">${clubName(m.club)} · organizers scan the QR to verify</span></div>
+        <div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="noop">Add to Apple Wallet</button><button class="btn sm" data-act="noop">Add to Google Wallet</button></div>
+        ${bb ? `<div class="card"><b>Black belt membership</b><p class="note" style="margin:4px 0 0">Switched automatically when the 1st Dan was confirmed. From 2027 it renews as a black belt membership.</p></div>` : ''}`);
+    },
+    lost() {
+      const a = mem('aiman'), l = S.lost;
+      return phone(memberTabs() + `<h1 class="v" style="font-size:20px">Lost your Taekwondo Malaysia number?</h1><p class="lead">Enter the IC and date of birth. We send the number to the phone on record — never to this screen.</p>
+        <div class="field"><label>MyKad / MyKid</label><div class="in">${a.ic}</div></div><div class="field"><label>Date of birth</label><div class="in">${isoStr(a.dob)}</div></div>
+        ${l ? `<div class="card okc"><b>Sent.</b><p class="note" style="margin:4px 0 0">We've sent ${maskName(a.name)}'s Taekwondo Malaysia number by SMS to ${l.to}. Sent ${l.at}.</p></div>` : `<button class="btn pri" data-act="lost" style="width:100%">Send my Taekwondo Malaysia number</button>`}
+        <div class="card"><b>No MyKad or phone changed?</b><p class="note" style="margin:4px 0 8px">Use a passport, or name + date of birth + club. A Taekwondo Malaysia officer will reply within ${CFG.slaDays} working days.</p>
+        ${S.flags.ticket ? chip('Request sent to Taekwondo Malaysia', 'ok') : `<button class="btn sm" data-act="ticket">Ask Taekwondo Malaysia to help</button>`}</div>
+        <p class="note">Max 5 lookups per IC per day. Full IC and Taekwondo Malaysia numbers are never shown.</p>`);
+    }
+  },
+  org: {
+    verify() {
+      const s = S.org.single, m = mem('aiman');
+      return orgDesk('verify', `<h1 class="v">Verify an athlete</h1><p class="lead">Scan the member's card QR or type the Taekwondo Malaysia number. You see status and grade — nothing else.</p>
+        <div class="grid2"><div class="card"><div class="field"><label>Taekwondo Malaysia number</label><div class="in">${m.tm}</div></div>${s ? '' : `<button class="btn pri" data-act="verify">Scan QR at check-in</button>`}</div>
+        ${s ? `<div class="card okc"><div class="row" style="justify-content:space-between"><b>${maskName(m.name)}</b>${chip(s.status, s.status === 'Active' ? 'ok' : 'bad')}</div>
+          <div class="big-ok">${gradeLabel(s.grade)}</div><p class="note">${clubName(m.club)} · member to ${isoStr(m.memExp)} · checked ${s.at}</p></div>` : `<div class="card"><p class="note">Waiting for a scan…</p></div>`}</div>`);
+    },
+    bulk() {
+      const b = S.org.bulk;
+      return orgDesk('bulk', `<h1 class="v">Bulk check</h1><p class="lead">Upload the entry list (Taekwondo Malaysia number, name, declared grade). Each row comes back with status and grade.</p>
+        ${b ? `<div class="tiles">${tile('Entries', b.total, b.file)}${tile('Verified', b.ok)}${tile('Expired', b.expired.length, 'membership')}${tile('Grade mismatch', b.mismatch.length, 'declared ≠ registry')}</div>
+          <div class="card"><h3>Needs follow-up (${b.expired.length + b.mismatch.length})</h3>${table([{ h: 'Athlete' }, { h: 'Club' }, { h: 'Issue' }],
+            b.expired.map(e => [e[0], e[1], chip('Expired', 'bad') + ` <span class="note">ended ${isoStr(e[2])}</span>`]).concat(b.mismatch.map(x => [x[0], x[1], chip('Mismatch', 'warn') + ` <span class="note">declared ${x[2]}, registry ${x[3]}</span>`])))}</div>`
+        : `<div class="card"><div class="field"><label>File</label><div class="in">selangor-open-entries.csv · 240 rows</div></div><button class="btn pri" data-act="bulk">Upload and check</button></div>`}`);
+    },
+    log() {
+      return orgDesk('log', `<h1 class="v">Verification log</h1><p class="lead">Taekwondo Malaysia can see every check this account has made.</p>
+        ${S.org.log.length ? table([{ h: 'When' }, { h: 'How' }, { h: 'Who' }, { h: 'Result' }], S.org.log.map(l => [l.t, l.how, esc(l.who), esc(l.res)])) : '<p class="note">No checks yet.</p>'}`);
+    }
+  }
+};
+
+/* ================================================================ story */
+const CHAPTERS = [
+  { name: 'Introduction', sub: 'Roles and colours' }, { name: 'One registry', sub: 'Taekwondo Malaysia + clubs' }, { name: 'A new member', sub: 'Club portal' }, { name: 'Grading day', sub: 'Club → Taekwondo Malaysia → member' },
+  { name: 'Black belt', sub: 'Taekwondo Malaysia + member' }, { name: 'Lost card', sub: 'Member + Taekwondo Malaysia' }, { name: 'Competition check', sub: 'Organizer' }, { name: 'National picture', sub: 'Taekwondo Malaysia' }
+];
+const v = (s, view) => () => { S.view[s] = view; };
+const STEPS = [
+  { ch: 0, surface: 'intro', short: 'Meet the roles', title: 'Four roles, four colours', refs: [],
+    narr: () => `<p>This walkthrough follows a few weeks in the Taekwondo Malaysia Registry: a new club joins, a new member registers, a grading, a black belt, a lost card and a competition check-in.</p><p>Each role has its own colour. When the colour and the big banner change, you are looking at a different person\u2019s screen.</p>`,
+    loud: () => `<b>Red</b> Taekwondo Malaysia · <b>Blue</b> club coach · <b>Green</b> member · <b>Purple</b> organizer.`, tryIt: 'Read the four role cards, then tap Next or \u201cStart the walkthrough\u201d.',
+    ens: null, pre: v('intro', 'home') },
+  { ch: 1, surface: 'tm', short: 'One source of truth', title: 'One record per person, one number for life', refs: ['RP-01', 'LK-06', 'MB-06'],
+    narr: () => `<p>Encik Kamal at Taekwondo Malaysia HQ opens the registry on ${dayStr()}. Every member, club and grading is in one place \u2014 including all TOGS records since 2015, imported on day one.</p><p>Today this is spread across a 2014 grading tool and paper forms. The dashboard lists what needs Taekwondo Malaysia today.</p>`,
+    loud: () => `<b>${activeMembers().toLocaleString('en')}</b> active members \u00b7 ${CFG.base.clubs} clubs.`, tryIt: 'Open the Audit log in the left menu — the TOGS import is the first entry.',
+    ens: null, pre: v('tm', 'dash') },
+  { ch: 1, surface: 'club', short: 'A club applies', title: 'A new club applies online', refs: ['CL-02'],
+    narr: () => `<p>Coach Hafiz applies for ${S.app.name} with SSM number and his own Taekwondo Malaysia number as head coach. The application gets reference ${S.app.ref}.</p><p>No more forms posted to HQ: Taekwondo Malaysia sees the application at once.</p>`,
+    loud: () => `Application <b>${S.app.ref}</b> submitted.`, tryIt: 'Tap the red \u201cTaekwondo Malaysia\u201d button at the top \u2014 Approvals shows a badge.',
+    ens: () => A.applyClub(), pre: v('club', 'apply') },
+  { ch: 1, surface: 'tm', short: 'Taekwondo Malaysia approves the club', title: 'Checked once, trusted everywhere', refs: ['CL-01', 'CL-03', 'CL-04', 'CL-05', 'NF-03'],
+    narr: () => `<p>Taekwondo Malaysia checks the SSM name and the head coach. To open a club, the head coach must hold <b>4th Dan or above</b> and be an active black belt member. Coach Hafiz is 4th Dan, valid to 31 Dec.</p><p>All decisions share one Approvals queue. A second application, from Kuching, stays waiting until its registration document is corrected. Affiliation lasts one year; a lapsed club can't open gradings.</p>`,
+    loud: () => `${S.app.name}: <b>Approved</b>. ${CFG.base.clubs + 1} clubs.`, tryIt: 'Open Clubs in the left menu and tap View on any club \u2014 the directory stays free of pending applications.',
+    ens: () => A.approveClub(), pre: () => { S.view.tm = 'approvals'; S.ui.open = 'SKA'; } },
+  { ch: 2, surface: 'club', short: 'Search first', title: 'Search first, type second', refs: ['MB-01', 'NF-01'],
+    narr: () => `<p>Arjun, 9, joins Harimau. Coach Farid types his MyKid number. No match anywhere in Malaysia, so the form opens.</p><p>Arjun is under 18, so his guardian's consent is recorded before anything is saved (PDPA).</p>`,
+    loud: () => `No record for <b>${S.arjunForm.ic}</b>.`, tryIt: 'Tap Register Arjun.',
+    ens: null, pre: () => { S.view.club = 'register'; S.ui.reg = 'arjun'; } },
+  { ch: 2, surface: 'club', short: 'Duplicates blocked', title: 'One IC can never become two members', refs: ['MB-02', 'MB-04', 'MB-06'],
+    narr: () => `<p>Arjun is saved and waits for Taekwondo Malaysia. Next, a student who trained in Ipoh. His IC already belongs to <b>${mem('amir').tm}</b>, imported from TOGS with grades back to 2015.</p><p>Instead of a duplicate, Coach Farid requests a transfer. Ipoh Dragon is told; Taekwondo Malaysia settles any objection — the same rule TOGS had.</p>`,
+    loud: () => `Transfer requested · <b>no duplicate created</b>.`, tryIt: 'Tap the other IC button above to see Arjun waiting for Taekwondo Malaysia.',
+    ens: () => { A.registerArjun(); A.claimAmir(); }, pre: () => { S.view.club = 'register'; S.ui.reg = 'amir'; } },
+  { ch: 2, surface: 'member', short: 'Sign in with a code', title: 'No password \u2014 a code to the phone on record', refs: ['MS-06', 'MB-03'],
+    narr: () => `<p>Taekwondo Malaysia approves Arjun and issues <b>${mem('arjun')?.tm || ''}</b>. An SMS with a link to his card goes to his father's phone \u2014 the number given at registration.</p><p>Mr Suresh signs in with a one-time 6-digit code. No password to forget, and only the phone on record can open the card.</p>`,
+    loud: () => `SMS to <b>${S.arjunForm.phone}</b> · code sent.`, tryIt: 'Tap Sign in.',
+    ens: () => A.approveArjun(), pre: () => { S.view.member = 'card'; S.ui.otp = 'code'; S.ui.card = 'arjun'; } },
+  { ch: 2, surface: 'member', short: 'A Taekwondo Malaysia number for life', title: 'A Taekwondo Malaysia number for life, on a phone', refs: ['MB-03', 'MS-04', 'MS-06'],
+    narr: () => `<p>Signed in, Mr Suresh sees Arjun's card. <b>${mem('arjun')?.tm || ''}</b> will never change or be reused, even if Arjun moves clubs or stops training.</p><p>The card shows grade, expiry and a QR code organizers scan, and can be saved to Apple or Google Wallet. Whether plastic cards continue is still open (OQ-09).</p>`,
+    loud: () => `<b>${mem('arjun')?.tm || ''}</b> · ${gradeLabel('K10')} · valid to 31 Dec 2026.`, tryIt: 'Use \u201cswitch family\u201d to see Aiman\u2019s and Mei Ling\u2019s cards.',
+    ens: () => A.signIn(), pre: () => { S.view.member = 'card'; S.ui.card = 'arjun'; } },
+  { ch: 2, surface: 'club', short: 'Coach opens a profile', title: 'Every member has one profile the coach can open', refs: ['MB-07', 'MS-04', 'NF-03'],
+    narr: () => `<p>Coach Farid opens Members \u2192 Arjun. He sees the details, membership, grade history and the same e-card the family sees.</p><p>If a parent changes phones he can re-send the card link, or print the card for a child with no phone. He only sees Harimau's members.</p>`,
+    loud: () => `Arjun · <b>${mem('arjun')?.tm || ''}</b> · ${status(mem('arjun'))}.`, tryIt: 'Tap Re-send card link, then go back to Members and open another student.',
+    ens: null, pre: () => { S.view.club = 'profile'; S.ui.prof = 'arjun'; } },
+  { ch: 3, surface: 'club', short: 'Create a grading', title: 'A grading starts as a draft the coach fills in', refs: ['GR-01', 'CL-03'],
+    narr: () => `<p>Coach Farid sets up a Kup grading: Saturday 21 Nov at Dewan Komuniti SS2, Master Tan as examiner, 10th to 2nd Kup.</p><p>The examiner must be on Taekwondo Malaysia's panel and hold 4th Dan or above, and only an affiliated club can create a grading. Clubs can also hold Dan/Poom gradings up to 3rd Dan (limit TBC); higher Dan gradings are run by Taekwondo Malaysia.</p>`,
+    loud: () => `Examiner <b>on the panel</b> \u00b7 club affiliation valid.`, tryIt: 'Tap Create draft.',
+    ens: null, pre: v('club', 'grading') },
+  { ch: 3, surface: 'club', short: 'Add students one by one', title: 'Students are added one at a time, and checked as they go in', refs: ['GR-08', 'GR-02'],
+    narr: () => `<p>The draft is saved. Coach Farid adds students from his club list one at a time. Each one is checked the moment it is added: membership active, enough time since the last grading, and a grade this event covers.</p><p>${ev('G1').cands.length} are on the list so far.</p>`,
+    loud: () => `<b>${ev('G1').cands.length}</b> added \u00b7 last: ${S.ui.lastAdd ? mem(S.ui.lastAdd.id).short : ''}.`, tryIt: 'Tap Add next to Hakim.',
+    ens: () => { A.createEvent(); ['aiman', 'danish', 'nurul', 'weijie', 'priya'].forEach(id => A.addCand(id)); }, pre: v('club', 'grading') },
+  { ch: 3, surface: 'club', short: 'Refused when added', title: 'Refused at the door, never on the list', refs: ['GR-08', 'MS-03'],
+    narr: () => `<p>Hakim is refused the moment he is added: his membership expired on 31 Dec 2025. He never appears on the candidate list, so there is nothing to clean up later.</p><p>The reason tells the coach what to fix: renew Hakim, then add him again. The 3-month gap between gradings is a placeholder until Taekwondo Malaysia confirms it (OQ-06).</p>`,
+    loud: () => `Hakim: <b>not added</b> \u00b7 membership expired.`, tryIt: 'Now try Sofia, Mei Ling or Arjun. Each is refused with its own reason.',
+    ens: () => A.addCand('hakim'), pre: v('club', 'grading') },
+  { ch: 3, surface: 'club', short: 'Submit the list', title: 'One checked list, sent to Taekwondo Malaysia', refs: ['GR-01', 'GR-08'],
+    narr: () => `<p>Coach Farid finishes the list at <b>${ev('G1').cands.length} students</b> and submits it to Taekwondo Malaysia. Every name on it already passed the registry's check.</p><p>The grading now waits for Taekwondo Malaysia. The deadline for submitting, and whether late additions are allowed, are still open (OQ-10).</p>`,
+    loud: () => `<b>${ev('G1').cands.length}</b> candidates \u00b7 status <b>${ev('G1').status}</b>.`, tryIt: 'Tap the red \u201cTaekwondo Malaysia\u201d button \u2192 Approvals.',
+    ens: () => A.submitEvent(), pre: v('club', 'grading') },
+  { ch: 3, surface: 'tm', short: 'Taekwondo Malaysia approves it', title: 'Approved before the first kick', refs: ['GR-01'],
+    narr: () => `<p>Encik Kamal reviews the grading: the examiner is on the panel, Harimau's affiliation is valid, and every candidate already passed the registry's check when added.</p><p>He approves it. In TOGS this was a printed form for the examiner; here Taekwondo Malaysia knows about the grading days before it happens.</p>`,
+    loud: () => `Harimau Kup grading: <b>${ev('G1').status}</b>.`, tryIt: 'Open Clubs \u2192 View on Harimau to see the grading listed there.',
+    ens: () => A.approveEvent(), pre: () => { S.view.tm = 'approvals'; S.ui.open = 'G1'; } },
+  { ch: 3, surface: 'club', short: 'Results, not paper', title: 'Results typed once, by the people who were there', refs: ['GR-04'],
+    narr: () => `<p>It's ${dayStr()}. After the grading, Coach Farid enters results: <b>${Object.values(ev('G1').results).filter(r => r === 'Pass').length} pass</b>, Kavin absent.</p><p>Nobody at Taekwondo Malaysia re-types a paper form. The results wait for Taekwondo Malaysia to confirm them.</p>`,
+    loud: () => `Status <b>Results in</b> · sent to Taekwondo Malaysia.`, tryIt: 'Tap the red \u201cTaekwondo Malaysia\u201d button \u2192 Approvals \u2192 Review.',
+    ens: () => A.results(), pre: v('club', 'grading') },
+  { ch: 3, surface: 'tm', short: 'Taekwondo Malaysia confirms', title: 'Confirmed by Taekwondo Malaysia, so grades move', refs: ['GR-05', 'GR-07', 'NF-04'],
+    narr: () => `<p>Encik Kamal confirms the results. Eleven grades move up at once, each with a digital certificate and QR code.</p><p>Grades change only after Taekwondo Malaysia confirms them, and every change is written to the audit log.</p>`,
+    loud: () => `<b>${ev('G1').cands.length - 1}</b> grades updated · Aiman now <b>${gradeLabel(mem('aiman').grade)}</b>.`, tryIt: 'Open the Audit log to see who confirmed what.',
+    ens: () => A.confirm(), pre: () => { S.view.tm = 'approvals'; S.ui.open = 'G1'; } },
+  { ch: 3, surface: 'member', short: 'Mum sees it first', title: 'A parent checks the result from home', refs: ['LK-01', 'MB-05', 'NF-07'],
+    narr: () => `<p>Puan Rosnah types Aiman's Taekwondo Malaysia number. She sees his new belt, the grading history and the certificate QR. The public view shows a masked name and no IC.</p><p>As his guardian she can also update the family's phone number here.</p>`,
+    loud: () => `Aiman: <b>${gradeLabel(mem('aiman').grade)}</b> · ${status(mem('aiman'))}.`, tryIt: 'Tap Arjun or Mei Ling to look them up.',
+    ens: null, pre: () => { S.view.member = 'lookup'; S.ui.q = 'aiman'; } },
+  { ch: 4, surface: 'tm', short: 'Club Dan grading', title: 'The club grades its own black belt; Taekwondo Malaysia confirms it', refs: ['GR-06'],
+    narr: () => `<p>On 28 Nov, Harimau holds its own Dan/Poom grading. Mei Ling (16) passes <b>1st Dan</b> in front of Grandmaster Lim, an examiner on Taekwondo Malaysia's Dan panel.</p><p>Clubs can grade up to ${ord(CFG.clubMaxDan)} Dan (limit TBC, OQ-11); higher Dan gradings are run by Taekwondo Malaysia. Every black belt result still needs Taekwondo Malaysia's confirmation. At 16 she is graded Dan, not Poom.</p>`,
+    loud: () => `Mei Ling: <b>${gradeLabel(mem('mei').grade)}</b>.`, tryIt: 'Tap the green \u201cMember\u201d button at the top \u2192 My card \u2192 Mei Ling.',
+    ens: () => A.danPass(), pre: () => { S.view.tm = 'approvals'; S.ui.open = 'D1'; } },
+  { ch: 4, surface: 'member', short: 'Card turns black', title: 'Membership type follows the belt', refs: ['MS-01', 'MS-02'],
+    narr: () => `<p>Mei Ling's card turns into a black belt membership on its own. Nobody fills in the old “Blackbelt Registration & Renewal” form.</p><p>From 2027 Harimau renews her as a black belt member. The Kukkiwon certificate number is added when it arrives.</p>`,
+    loud: () => `<b>Black belt member</b> \u00b7 renews as black belt from 2027.`, tryIt: 'Compare with Arjun’s Kup card using the buttons above.',
+    ens: () => A.switchBB(), pre: () => { S.view.member = 'card'; S.ui.card = 'mei'; } },
+  { ch: 5, surface: 'member', short: 'IC + date of birth', title: 'A lost card, found without exposing anyone', refs: ['LK-02', 'NF-02', 'NF-05'],
+    narr: () => `<p>Aiman's card is gone and the Selangor Open is on Saturday. Puan Rosnah enters his IC and date of birth. The Taekwondo Malaysia number goes by SMS to the phone on record.</p><p>The number is never shown on screen, and lookups are limited per IC. Someone holding a stranger's IC learns nothing.</p>`,
+    loud: () => `SMS sent to <b>${S.lost?.to}</b>.`, tryIt: 'Tap “Ask Taekwondo Malaysia to help” for the case with no MyKad.',
+    ens: () => A.lost(), pre: v('member', 'lost') },
+  { ch: 5, surface: 'tm', short: 'No IC, a person answers', title: 'When there is no IC, a person decides', refs: ['LK-03', 'LK-06'],
+    narr: () => `<p>Kenji trains in Johor on a Japanese passport. His mother has no MyKad to enter, so her request goes to Taekwondo Malaysia's inbox.</p><p>Encik Kamal checks with the club and replies within the ${CFG.slaDays}-day SLA. The older 2012-records ticket stays open: that is OQ-07.</p>`,
+    loud: () => `Ticket <b>${S.tickets.find(t => t.who)?.no}</b> answered ${S.tickets.find(t => t.who)?.answered}.`, tryIt: 'Open the Dashboard to see the open-query count.',
+    ens: () => A.answer(), pre: v('tm', 'inbox') },
+  { ch: 5, surface: 'tm', short: 'Search any member', title: 'One search across every club', refs: ['MB-08', 'NF-04'],
+    narr: () => `<p>To answer Kenji's case, Encik Kamal searched his passport number and found him at Tebrau TC. Officers see the same profile a coach sees, for any club.</p><p>Amir's record also shows his transfer request from Ipoh Dragon, still waiting on the old club.</p>`,
+    loud: () => `Kenji · <b>${mem('kenji').tm}</b> · ${clubName('JBT')}.`, tryIt: 'Tap Amir to see his pending transfer.',
+    ens: null, pre: () => { S.view.tm = 'members'; S.ui.prof = 'kenji'; } },
+  { ch: 6, surface: 'org', short: 'Scan and verify', title: 'Verified at the door in one scan', refs: ['LK-04', 'LK-07'],
+    narr: () => `<p>At Selangor Open check-in, Daniel scans Aiman's card QR. Active, ${gradeLabel(mem('aiman').grade)}. Under 30 seconds.</p><p>Only Taekwondo Malaysia-approved organizer accounts can verify, and every check goes into a log Taekwondo Malaysia can see.</p>`,
+    loud: () => `<b>${S.org.single?.status}</b> · ${gradeLabel(mem('aiman').grade)}.`, tryIt: 'Open the Verification log in the left menu.',
+    ens: () => A.verify(), pre: v('org', 'verify') },
+  { ch: 6, surface: 'org', short: '240 in one upload', title: '240 entries checked before the draw', refs: ['LK-05'],
+    narr: () => `<p>Daniel uploads the full entry list. <b>${S.org.bulk.ok}</b> are fine. ${S.org.bulk.expired.length} have expired memberships — Hakim among them — and ${S.org.bulk.mismatch.length} declared the wrong grade, including Sofia.</p><p>He contacts those clubs a week early instead of at the weigh-in.</p>`,
+    loud: () => `${S.org.bulk.ok} + ${S.org.bulk.expired.length} + ${S.org.bulk.mismatch.length} = <b>${S.org.bulk.total}</b>.`, tryIt: 'Scroll the follow-up list.',
+    ens: () => A.bulk(), pre: v('org', 'bulk') },
+  { ch: 7, surface: 'tm', short: 'One national picture', title: 'Members, renewals and gradings across every club', refs: ['RP-01', 'MS-03', 'MS-05', 'NF-04'],
+    narr: () => `<p>Encik Kamal sees every club side by side: members, how many are active, renewals due on 31 Dec, and gradings confirmed this period. Harimau's row includes everything in this story: Arjun, the Kup grading and Mei Ling's Dan.</p><p>With year-end coming, he sends renewal reminders to every club in one tap. Fees for those renewals are still collected outside the registry, as today.</p>`,
+    loud: () => `<b>${renewalsDue()}</b> renewals due by 31 Dec across these clubs.`, tryIt: 'Open Clubs and tap View on Harimau.',
+    ens: () => A.remind(), pre: v('tm', 'reports') },
+  { ch: 7, surface: 'tm', short: 'What it never does', title: 'What it never does — and what Taekwondo Malaysia still decides', refs: ['NF-02', 'NF-05'],
+    narr: () => `<p>The registry never handles fees or levies, never shows a full IC or Taekwondo Malaysia number publicly and never publishes minors' profiles. It records Kukkiwon numbers but doesn't issue certificates.</p><p>Membership year, time in grade, the club Dan limit and whether fees should come into the registry later are still Taekwondo Malaysia's decisions.</p>`,
+    loud: () => `<b>9</b> open items for Taekwondo Malaysia.`, tryIt: 'Tap Explore freely and click anywhere.',
+    ens: null, pre: v('tm', 'open') }
+];
+
+/* ================================================================ replay & modes */
+let THEME = 'light', LAST_HASH = '';
+function applyTheme() { const r = document.documentElement; if (THEME === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', THEME); }
+function setHash(h) { LAST_HASH = h; try { history.replaceState(null, '', h); } catch (e) {} }
+function replayTo(k) { seed(); for (let i = 0; i <= k; i++) if (STEPS[i].ens) STEPS[i].ens(); }
+function showStep(k, replay) {
+  k = Math.max(0, Math.min(STEPS.length - 1, k));
+  const keepRefs = S ? S.showRefs : true;
+  if (replay !== false || S.diverged) replayTo(k); else if (STEPS[k].ens) STEPS[k].ens();
+  S.step = k; S.maxDone = Math.max(S.maxDone, k); S.mode = 'guided'; S.diverged = false; S.showRefs = keepRefs;
+  S.surface = STEPS[k].surface; STEPS[k].pre();
+  setHash('#s' + (k + 1) + (THEME === 'light' ? '' : '.' + THEME));
+}
+function diverge() { if (S.mode === 'guided') S.diverged = true; }
+function doA(fn, msg) { const before = JSON.stringify(S.flags); fn(); if (JSON.stringify(S.flags) !== before) { diverge(); if (msg) toast(msg); } }
+
+const ACT = {
+  next() { if (S.step < STEPS.length - 1) showStep(S.step + 1, false); },
+  back() { if (S.step > 0) showStep(S.step - 1, true); },
+  jump(i) { showStep(+i, true); },
+  chapter(i) { const k = STEPS.findIndex(s => s.ch === +i); if (k >= 0) showStep(k, true); },
+  explore() { S.mode = 'free'; setHash('#free'); },
+  resume() { showStep(S.step, true); },
+  surface(k) { S.surface = k; if (S.mode === 'free') setHash('#' + k + '/' + S.view[k]); },
+  refs() { S.showRefs = !S.showRefs; },
+  nav(a) { const [s, view] = a.split(':'); S.surface = s; S.view[s] = view; },
+  club(c) { S.ui.club = c; S.view.club = 'home'; },
+  reg(k) { S.ui.reg = k; }, prof(k) { S.ui.prof = k; if (S.surface === 'club') S.view.club = 'profile'; else S.view.tm = 'members'; },
+  sendCode() { S.ui.otp = 'code'; }, signIn() { doA(A.signIn, 'Signed in.'); }, resend(k) { doA(() => A.resend(k), 'Card link sent by SMS.'); }, open(k) { S.ui.open = k || null; }, viewClub(k) { S.ui.clubSel = k || null; }, card(k) { S.ui.card = k; }, q(k) { S.ui.q = k; },
+  noop() { toast('Not part of this demo.'); },
+  apply() { doA(A.applyClub, 'Application sent to Taekwondo Malaysia.'); },
+  approveClub() { doA(A.approveClub, 'Club approved.'); },
+  register() { doA(A.registerArjun, 'Arjun registered — waiting for Taekwondo Malaysia.'); },
+  claim() { doA(A.claimAmir, 'Transfer requested. Ipoh Dragon notified.'); },
+  approveArjun() { doA(A.approveArjun, 'Taekwondo Malaysia number issued.'); },
+  createEvent() { doA(A.createEvent, 'Draft created. Now add students.'); },
+  add(id) { const b = JSON.stringify(S.events); A.addCand(id); if (JSON.stringify(S.events) !== b) diverge(); },
+  removeCand(id) { const e = ev('G1'); if (!e || e.status !== 'Draft') return; e.cands = e.cands.filter(x => x !== id); S.flags['add_' + id] = false; S.ui.lastAdd = null; diverge(); },
+  submitEvent() { doA(A.submitEvent, 'Submitted to Taekwondo Malaysia.'); },
+  approveEvent() { doA(A.approveEvent, 'Grading event approved.'); },
+  results() { doA(A.results, 'Results sent to Taekwondo Malaysia.'); },
+  confirm() { doA(A.confirm, 'Results confirmed. Certificates issued.'); },
+  lost() { doA(A.lost, 'SMS sent.'); },
+  ticket() { doA(A.ticket, 'Request sent to Taekwondo Malaysia.'); },
+  answer() { doA(A.answer, 'Reply sent.'); },
+  verify() { doA(A.verify, 'Verified.'); },
+  bulk() { doA(A.bulk, '240 rows checked.'); },
+  remind() { doA(A.remind, 'Renewal reminders sent.'); }
+};
+
+/* ================================================================ render */
+function render() { document.documentElement.style.setProperty('--role', ROLES[S.surface].color); renderTop(); renderRail(); renderStage(); }
+function renderTop() {
+  const cur = STEPS[S.step].ch;
+  document.getElementById('chaps').innerHTML = CHAPTERS.map((c, i) => `<button class="${S.mode === 'guided' && i === cur ? 'on' : ''}" data-act="chapter" data-arg="${i}">${i + 1}. ${c.name}</button>`).join('');
+  document.getElementById('pills').innerHTML = Object.keys(SURF).map(k => `<button class="${S.surface === k ? 'on' : ''}" style="--pc:${ROLES[k].color}" data-act="surface" data-arg="${k}" title="${ROLES[k].label}"><i></i>${SURF[k]}</button>`).join('');
+  document.getElementById('themeBtn').textContent = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' }[THEME];
+}
+function renderRail() {
+  const st = STEPS[S.step], ch = CHAPTERS[st.ch], rail = document.getElementById('rail');
+  rail.innerHTML = `<div class="sc">
+      <div class="sc-top"><span class="chap">${st.ch + 1}. ${ch.name}</span><span>Step ${S.step + 1} of ${STEPS.length}</span></div>
+      <div class="rrole" style="--role:${ROLES[st.surface].color}">${icon(st.surface, 14)} ${ROLES[st.surface].label}</div><h2>${st.title}</h2>${st.narr()}
+      ${st.loud ? `<div class="loud"><span class="k">WHAT THE VIEWER SEES</span>${st.loud()}</div>` : ''}
+      ${st.refs.length ? '' : '<!--'}<div class="refhead"><span>PRD requirements at work</span><button class="btn sm ghost" data-act="refs">${S.showRefs ? 'Hide' : 'Show'}</button></div>
+      ${S.showRefs ? `<div class="refs">${st.refs.map(r => `<span class="ref" title="${esc(REQ[r] || 'Not in REQ index')}">${r}</span>`).join('')}</div>` : ''}${st.refs.length ? '' : '-->'}
+      <div class="sc-btns"><button class="btn ghost" data-act="back" ${S.step === 0 ? 'disabled' : ''}>Back</button><button class="btn pri" data-act="next" ${S.step === STEPS.length - 1 ? 'disabled' : ''}>Next</button><button class="btn ghost" data-act="explore" style="margin-left:auto">Explore freely</button></div>
+    </div>
+    <div class="journey">${CHAPTERS.map((c, ci) => `<div class="jc"><span>${ci + 1}. ${c.name}</span><span>${c.sub}</span></div>${
+      STEPS.map((s, i) => s.ch === ci ? `<button class="js ${i === S.step ? 'cur' : ''} ${i < S.step ? 'done' : ''}" data-act="jump" data-arg="${i}"><i></i>${s.short}<b class="rd" style="--pc:${ROLES[s.surface].color}" title="${ROLES[s.surface].label}"></b></button>` : '').join('')}`).join('')}</div>
+    <div class="railfoot">One shared state: a club's action moves Taekwondo Malaysia's numbers, the member's card and the organizer's check at the same moment. People and clubs are fictional examples; fees and levies stay outside the registry. Codes refer to the <a href="${PRD_URL}" target="_blank" rel="noopener">PRD</a>.</div>`;
+}
+function renderStage() {
+  const st = STEPS[S.step];
+  const view = S.view[S.surface], fn = SCREENS[S.surface][view] || Object.values(SCREENS[S.surface])[0];
+  let top = '';
+  if (S.mode === 'guided' && !S.diverged) top = `<div class="try"><span class="k">TRY IT</span>${st.tryIt}</div>`;
+  if (S.mode === 'guided' && S.diverged) top = `<div class="banner">You've left step ${S.step + 1}. <button class="btn sm pri" data-act="resume">Resume</button></div>`;
+  if (S.mode === 'free') top = `<div class="banner">Free exploration — click anything. <button class="btn sm pri" data-act="resume">Back to the guide</button></div>`;
+  document.getElementById('stage').innerHTML = roleBanner(S.surface) + top + fn();
+  document.getElementById('toastHost').innerHTML = S.ui.toast ? `<div class="toast" role="status">${esc(S.ui.toast)}</div>` : '';
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const f = ACT[el.dataset.act]; if (!f) return;
+  e.preventDefault(); f(el.dataset.arg); render();
+});
+
+/* ================================================================ self-test */
+function selftest() {
+  const out = [], ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
+  try {
+    replayTo(STEPS.length - 1);
+    ok(S.invoices.length === 0, 'no levy invoices anywhere');
+    ok(clubStats().HTC.gradings === 2, 'Harimau has 2 confirmed gradings, got ' + clubStats().HTC.gradings);
+    ok(renewalsDue('HTC') === clubStats().HTC.active, 'Harimau renewals due equal its active members');
+    ok(mem('aiman').grade === 'K7' && status(mem('aiman')) === 'Active', 'Aiman 7th Kup, active');
+    ok(mem('mei').grade === 'D1' && mem('mei').memType === 'Black belt', 'Mei Ling 1st Dan, black belt member');
+    ok(mem('arjun').tm && mem('arjun').grade === 'K10' && !mem('arjun').pending, 'Arjun has Taekwondo Malaysia number ' + mem('arjun').tm);
+    ok(mem('kavin').grade === 'K7', 'Kavin absent, grade unchanged');
+    ok(ev('G1').cands.length === 12, '12 candidates submitted, got ' + ev('G1').cands.length);
+    ok(!ev('G1').cands.includes('hakim') && ev('G1').refused.some(r => r.id === 'hakim'), 'Hakim refused on add, never listed');
+    ok(['sofia', 'mei', 'arjun'].every(id => !ev('G1').cands.includes(id)), 'Sofia, Mei Ling and Arjun not on the list');
+    ok(Object.values(ev('G1').results).filter(r => r === 'Pass').length === 11, '11 passes');
+    ok(S.members.filter(m => m.ic === mem('amir').ic).length === 1, 'no duplicate for Amir');
+    ok(S.auth === true, 'family signed in with a one-time code');
+    ok(S.clubs.concat([S.app2]).every(c => +c.head.match(/\((\d)/)[1] >= CFG.minHeadDan), 'every head coach is 4th Dan or above');
+    ok(S.events.every(e => +e.examiner.match(/\((\d)/)[1] >= CFG.minExaminerDan), 'every examiner is 4th Dan or above');
+    ok(activeMembers() >= 199990 && activeMembers() <= 200010, 'about 200,000 active members, got ' + activeMembers());
+    const b = S.org.bulk; ok(b.ok + b.expired.length + b.mismatch.length === b.total && b.total === 240, 'bulk 231 + 6 + 3 = 240');
+    const snap = JSON.stringify([S.members, S.invoices, S.events, S.audit.length, S.org]);
+    for (const st of STEPS) if (st.ens) st.ens();
+    ok(JSON.stringify([S.members, S.invoices, S.events, S.audit.length, S.org]) === snap, 'ensures are idempotent');
+    replayTo(STEPS.length - 1); const viaReplay = JSON.stringify(S.events);
+    seed(); for (let i = 0; i < STEPS.length; i++) { if (STEPS[i].ens) STEPS[i].ens(); }
+    ok(JSON.stringify(S.events) === viaReplay, 'stepping and replay agree');
+    for (let i = 0; i < STEPS.length; i++) {
+      try { showStep(i, true); render(); ok(document.getElementById('rail').textContent.includes(STEPS[i].title.slice(0, 20)), 'step ' + (i + 1) + ' renders: ' + STEPS[i].short); }
+      catch (e) { ok(false, 'step ' + (i + 1) + ' threw: ' + e.message); }
+    }
+    for (const k of [0, 6, STEPS.length - 1]) {
+      replayTo(k); S.mode = 'free';
+      for (const sf of Object.keys(SCREENS)) for (const vw of Object.keys(SCREENS[sf])) {
+        try { S.surface = sf; S.view[sf] = vw; render(); ok(true, 'view ' + sf + '/' + vw + ' @' + (k + 1)); } catch (e) { ok(false, 'view ' + sf + '/' + vw + ' @' + (k + 1) + ' threw: ' + e.message); }
+      }
+    }
+    replayTo(STEPS.length - 1); S.mode = 'free'; S.surface = 'club'; S.view.club = 'profile'; S.ui.prof = 'kenji'; render();
+    ok(document.getElementById('stage').textContent.includes('Coaches only see their own club'), 'coach cannot open another club\'s member');
+    S.ui.prof = 'arjun'; render(); ok(document.getElementById('stage').textContent.includes(mem('arjun').tm), 'coach profile shows the e-card');
+    for (const st of STEPS) for (const r of st.refs) if (!REQ[r]) ok(false, 'step "' + st.short + '" cites unknown ref ' + r);
+    const covered = new Set(STEPS.flatMap(s => s.refs));
+    const fr = Object.keys(REQ).filter(k => /^(CL|MB|GR|MS|LK|PY)-/.test(k));
+    ok(fr.every(k => covered.has(k)), 'all functional requirements cited: missing ' + fr.filter(k => !covered.has(k)).join(','));
+    ok(document.documentElement.getAttribute('data-theme') === 'light' || THEME !== 'light', 'theme light by default');
+  } catch (e) { ok(false, 'selftest threw: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+  const fails = out.filter(l => l.startsWith('FAIL')).length;
+  document.title = (fails ? 'SELFTEST FAIL ' : 'SELFTEST PASS ') + (out.length - fails) + '/' + out.length;
+  const pre = document.getElementById('selftest'); pre.hidden = false; pre.textContent = out.join('\n');
+}
+
+/* ================================================================ boot */
+function boot() {
+  seed();
+  const [path, th] = location.hash.replace(/^#/, '').split('.');
+  if (th === 'dark' || th === 'light' || th === 'auto') THEME = th; applyTheme();
+  if (path === 'selftest') { selftest(); return; }
+  if (path === 'measure') {
+    showStep(0, true); render(); const w = document.documentElement.clientWidth;
+    const over = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > w + 1 && !e.closest('.tw,.chaps,.pills,.dnav'); })
+      .slice(0, 25).map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''));
+    document.title = over.length ? 'MEASURE OVERFLOW ' + over.length : 'MEASURE OK';
+    const pre = document.getElementById('selftest'); pre.hidden = false; pre.textContent = 'width ' + w + '\n' + (over.join('\n') || 'no overflow'); return;
+  }
+  if (path === 'free') { S.mode = 'free'; render(); return; }
+  const sm = path.match(/^s(\d+)$/); if (sm) { showStep(+sm[1] - 1, true); render(); return; }
+  const vm = path.match(/^([a-z]+)\/([a-z]+)$/);
+  if (vm && SCREENS[vm[1]] && SCREENS[vm[1]][vm[2]]) { replayTo(STEPS.length - 1); S.mode = 'free'; S.surface = vm[1]; S.view[vm[1]] = vm[2]; render(); return; }
+  showStep(0, true); render();
+}
+document.getElementById('themeBtn').addEventListener('click', () => { THEME = { auto: 'light', light: 'dark', dark: 'auto' }[THEME]; applyTheme(); render(); });
+document.getElementById('restartBtn').addEventListener('click', () => { showStep(0, true); render(); });
+window.addEventListener('hashchange', () => { if (location.hash === LAST_HASH) return; boot(); });
+boot();
+</script>
+</body>
+</html>
